@@ -2,7 +2,7 @@
 
 ## Layout and commands
 
-Run installs, builds, tests and dev servers with Docker Compose from the repository root (`dev-environment:0.4.0`: Node 26.13.1, Bun 1.4.5). Bun handles dependencies and script entry points; scripts still run on Node, so do not add `--bun`. Git, gh, AI tools and the cf login stay on the Mac.
+Run installs, builds, tests and dev servers with Docker Compose from the repository root (`dev-environment:0.4.1`: Node 26.13.1, Bun 1.4.5). Bun handles dependencies and script entry points; scripts still run on Node, so do not add `--bun`. Git, gh, AI tools and the cf login stay on the Mac.
 
 | Directory | What | Service | Checks |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Example: `docker compose run --rm chrome bun run test`. Each directory has its o
 
 ## Website and Cloudflare
 
-- Config lives in `site/cloudflare.config.ts` and `site/wrangler.config.ts`, with cf 1.0.0-rc.5 and Wrangler 4.168.0 pinned. The cf login lives only in the `home` volume.
+- Config lives in `site/cloudflare.config.ts` and `site/wrangler.config.ts`, with cf 1.0.0-rc.6 and Wrangler 4.168.0 pinned. The cf login lives only in the `home` volume.
 - The default mode targets `temoto-site-preview` without a custom domain. `--mode production` targets `temoto-site` and binds `temoto.shigoto.dev`. Unknown modes fail.
 - Both modes share one Build Output. Rebuild the intended mode right before any prebuilt command and pass the matching `--mode` and `--worker`. Omitting the mode trusts the Build Output, so it is not a preview safeguard.
 - A production deploy applies the custom domain and can replace DNS records without prompting. Removing `domains` does not detach it.
