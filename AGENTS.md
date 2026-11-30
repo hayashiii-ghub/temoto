@@ -7,7 +7,7 @@ Run installs, builds, tests and dev servers with Docker Compose from the reposit
 | Directory | What | Service | Checks |
 | --- | --- | --- | --- |
 | `browser/temoto-chrome/` | The product extension | `chrome` | `bun run test`, `bun run build`, `bun run test:sites` |
-| `browser/shared/` | Popup tokens and the Store capture server | — | Chrome extension checks |
+| `browser/shared/` | Popup tokens | — | Chrome extension checks |
 | `site/` | Website on Cloudflare Workers | `dev` | `bun run check`, `bun run test`, `bun run cf:check` |
 
 Example: `docker compose run --rm chrome bun run test`. Each directory has its own `bun.lock`; install with `bun install --frozen-lockfile`. Versions come from `site/.node-version`, `site/.bun-version` and each `packageManager`, and CI reads the same files. Do not edit `dist/`, `release/` or `node_modules/`. Add new devDependencies to the `development` group in `.github/dependabot.yml`, because Bun has no dependency-type matching there.
@@ -33,7 +33,7 @@ Example: `docker compose run --rm chrome bun run test`. Each directory has its o
 ## Assets and release
 
 - `site/public/temoto-mark.svg` and `favicon-32.png` follow `browser/temoto-chrome/icons/panel.svg` (white fill, `#202124` outline on the website); a test checks the mark. Keep the `store/assets/` originals, font and icon licenses, and design material outside `site/public/`.
-- Store captures: build the extension, then run `node browser/shared/serve-store-capture.mjs` on the Mac (it has no dependencies and binds `127.0.0.1:4190`, overridable with `TEMOTO_CAPTURE_PORT`). Open `/?product=chrome&lang=en` (or `ja`) at 1280×800, and add `&mode=promo` for 440×280. Set the scale to 1 after navigating, check dimensions, clipping and alpha, then stop the server. The OG image comes from `site/scripts/og.html` and `render-og.sh`.
+- Store images are five 1280×800 screenshots (one per tool) and a 440×280 promo in `browser/temoto-chrome/store/assets/`, made from the website's tool demos in light mode. Show only claims in the listing copy and no demo-only text. The OG image comes from `site/scripts/og.html` and `render-og.sh`.
 - `bun run package` writes a keyless Store ZIP to `release/`. Never overwrite a submitted ZIP. Version bumps, deploys and Store submission need the owner's approval. Verify package identity and permissions, behavior in real Chrome, the submission receipt and the public status separately.
 - `browser/temoto-chrome/PRIVACY.md` stays at its public URL. `store/listing.md` is the authoritative listing, permission and reviewer copy.
 - PRs state the change and how it was verified. Stop any preview server afterward. User guidance goes in README.md and agent rules here; ask before adding another document.

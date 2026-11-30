@@ -99,16 +99,18 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
+On 2026-11-30 the screenshots were redrawn locally as five images, one per tool, each pairing a short headline from the listing's feature list with that tool's website demo captured at 2× in light mode (demo-only notes hidden). The promo tile shows the mark, the name and the five tool icons. All are sRGB JPEGs without alpha. They are not uploaded yet; the Store still shows the previous single screenshot and promo until the owner approves an upload.
+
 The 1.2.3 launcher keeps hover highlights evenly inset and row dividers visible. Its English launcher screenshot and small promo tile were refreshed locally on 2026-10-28 with the T-panel mark and current light UI. Both exports are sRGB JPEGs without alpha; their dimensions and rendered contents were checked. The existing launcher screenshot and promo tile were retained for 1.2.4; its 128px Store icon was replaced with the fringe-free panel render and saved before submission.
 
 The 1.2.5 graphics use the current 128px icon and freshly captured English screenshot and promo tile. The text, layout and five-tool launcher are preserved; the app logo and icon outline colors reflect the current build. Both JPEGs use sRGB and have no alpha. All three assets were uploaded and saved in the existing Store item on 2026-10-29. The old common screenshot was removed, leaving exactly one current English screenshot.
 
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG).
-- Launcher screenshot: `store/assets/screenshot-launcher-1280x800.jpg` (1280 × 800 JPEG).
+- Screenshots, one per tool (1280 × 800 JPEG): `store/assets/screenshot-1-color-picker-1280x800.jpg`, `screenshot-2-screenshot-1280x800.jpg`, `screenshot-3-css-1280x800.jpg`, `screenshot-4-video-speed-1280x800.jpg`, `screenshot-5-proxy-1280x800.jpg`.
 - Small promo tile: `store/assets/promo-small-440x280.jpg` (440 × 280 JPEG).
 - Optional marquee promo tile: 1400 × 560 PNG or JPEG.
 
-The site showcase is a current 360 × 326 PNG; the OG and X metadata share the refreshed 1200 × 630 PNG. The Japanese launcher and legacy standalone Proxy images remain historical material. Use the existing [Store capture workflow](../../../AGENTS.md#assets-capture-and-release) for subsequent artwork; captures do not prove native Chrome permission handling or real proxy traffic.
+The site showcase is a current 360 × 326 PNG; the OG and X metadata share the refreshed 1200 × 630 PNG. The Japanese launcher and legacy standalone Proxy images remain historical material.
 
 On 2026-10-14, old common Store screenshots were removed, leaving one latest English image. The canonical 128 × 128 PNG icon was uploaded again and saved. The existing small promo tile visually matched the current asset and was retained. A Japanese screenshot had been saved before upload, but it is not displayed by the English-only 1.2.0 draft and remains local reference material.
 
