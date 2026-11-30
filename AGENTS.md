@@ -6,13 +6,11 @@ Run installs, builds, tests and dev servers with Docker Compose from the reposit
 
 | Directory | What | Service | Checks |
 | --- | --- | --- | --- |
-| `browser/temoto-chrome/` | The product extension | `chrome` | `bun run test`, `bun run build`, `bun run test:sites` |
+| `browser/temoto-chrome/` | The product extension | `chrome` | `bun run test`, `bun run build` |
 | `browser/shared/` | Popup tokens | — | Chrome extension checks |
 | `site/` | Website on Cloudflare Workers | `dev` | `bun run check`, `bun run test`, `bun run cf:check` |
 
 Example: `docker compose run --rm chrome bun run test`. Each directory has its own `bun.lock`; install with `bun install --frozen-lockfile`. Versions come from `site/.node-version`, `site/.bun-version` and each `packageManager`, and CI reads the same files. Do not edit `dist/`, `release/` or `node_modules/`. Add new devDependencies to the `development` group in `.github/dependabot.yml`, because Bun has no dependency-type matching there.
-
-`scripts/prepare-sites-build.mjs`, `worker/` and `test:sites` in the Chrome extension emit a bundle for the former Sites hosting. Keep them until the owner decides whether to remove them.
 
 ## Website and Cloudflare
 

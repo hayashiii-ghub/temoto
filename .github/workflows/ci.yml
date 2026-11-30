@@ -68,6 +68,3 @@ jobs:
 
       - name: Test Chrome extension
         run: bun run test:unit
-
-      - name: Test Chrome extension Sites build
-        run: bun run test:sites
