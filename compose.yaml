@@ -5,7 +5,6 @@ x-dev: &dev
     - .:/workspace
     - node_modules:/workspace/site/node_modules
     - chrome_node_modules:/workspace/browser/temoto-chrome/node_modules
-    - proxy_node_modules:/workspace/browser/temoto-proxy/node_modules
     - home:/home/node
 
 services:
@@ -17,12 +16,8 @@ services:
   chrome:
     <<: *dev
     working_dir: /workspace/browser/temoto-chrome
-  proxy:
-    <<: *dev
-    working_dir: /workspace/browser/temoto-proxy
 
 volumes:
   node_modules: {}
   chrome_node_modules: {}
-  proxy_node_modules: {}
   home: {}

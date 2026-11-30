@@ -4,7 +4,6 @@ updates:
     directories:
       - "/site"
       - "/browser/temoto-chrome"
-      - "/browser/temoto-proxy"
     schedule:
       interval: "weekly"
       day: "saturday"
@@ -32,7 +31,6 @@ updates:
       development:
         applies-to: version-updates
         patterns:
-          - "@fontsource-variable/geist"
           - "@resvg/resvg-js"
           - "@types/bun"
           - "@types/chrome"
