@@ -1,15 +1,28 @@
-# サイト（site/）の依存導入・開発・検査だけを container で行う。拡張機能（browser/）と AI・Git・gh・cf の認証は Mac で行う
+# 依存導入・開発サーバー・ビルド・検査を container で行う。AI・Git・gh と cf の認証は Mac で行う
+x-dev: &dev
+  image: dev-environment:0.4.0
+  volumes:
+    - .:/workspace
+    - node_modules:/workspace/site/node_modules
+    - chrome_node_modules:/workspace/browser/temoto-chrome/node_modules
+    - proxy_node_modules:/workspace/browser/temoto-proxy/node_modules
+    - home:/home/node
+
 services:
   dev:
-    image: dev-environment:0.3.0
+    <<: *dev
     working_dir: /workspace/site
-    volumes:
-      - .:/workspace
-      - node_modules:/workspace/site/node_modules
-      - home:/home/node
     ports:
       - "127.0.0.1:8794:8794"
+  chrome:
+    <<: *dev
+    working_dir: /workspace/browser/temoto-chrome
+  proxy:
+    <<: *dev
+    working_dir: /workspace/browser/temoto-proxy
 
 volumes:
   node_modules: {}
+  chrome_node_modules: {}
+  proxy_node_modules: {}
   home: {}

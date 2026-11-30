@@ -1,7 +1,10 @@
 version: 2
 updates:
   - package-ecosystem: "bun"
-    directory: "/site"
+    directories:
+      - "/site"
+      - "/browser/temoto-chrome"
+      - "/browser/temoto-proxy"
     schedule:
       interval: "weekly"
       day: "saturday"
@@ -29,47 +32,18 @@ updates:
       development:
         applies-to: version-updates
         patterns:
+          - "@fontsource-variable/geist"
+          - "@resvg/resvg-js"
           - "@types/bun"
+          - "@types/chrome"
+          - "@vitejs/plugin-react"
           - "cf"
           - "typescript"
+          - "vite"
           - "wrangler"
         update-types: ["minor", "patch"]
       production:
         applies-to: version-updates
-        patterns:
-          - "*"
-        update-types: ["minor", "patch"]
-
-  - package-ecosystem: "npm"
-    directories:
-      - "/browser/temoto-chrome"
-      - "/browser/temoto-proxy"
-    schedule:
-      interval: "weekly"
-      day: "saturday"
-      time: "09:00"
-      timezone: "Asia/Tokyo"
-    open-pull-requests-limit: 3
-    cooldown:
-      default-days: 3
-    groups:
-      react:
-        applies-to: version-updates
-        patterns:
-          - "react"
-          - "react-dom"
-          - "@types/react"
-          - "@types/react-dom"
-        update-types: ["minor", "patch"]
-      development:
-        applies-to: version-updates
-        dependency-type: development
-        patterns:
-          - "*"
-        update-types: ["minor", "patch"]
-      production:
-        applies-to: version-updates
-        dependency-type: production
         patterns:
           - "*"
         update-types: ["minor", "patch"]
