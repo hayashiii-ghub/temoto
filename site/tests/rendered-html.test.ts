@@ -33,15 +33,15 @@ test("renders the selected English landing-page message without JavaScript", asy
   const text = textContent(html);
   assert.match(html, /<html lang="en">/);
   const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
-  assert.equal(textContent(heading), "Less friction. More doing.");
+  assert.equal(textContent(heading), "temoto");
+  assert.match(text, /Less friction\. More doing\./);
   assert.doesNotMatch(html, /A small toolkit/);
   assert.doesNotMatch(text, /Free · Open source · No account/);
-  assert.match(text, /Color, capture, CSS, video, proxy\. All close at hand\./);
   assert.doesNotMatch(text, /[\u3040-\u30ff\u3400-\u9fff]/);
   assert.doesNotMatch(text, /Switch Origin|Site Reset|selected.region capture|authenticated proxy profiles|domain routing|connection diagnostics|built.in VPN|temoto for macOS|ShelfDrop/i);
 });
 
-test("keeps public metadata, one Store action and footer resources", async () => {
+test("keeps public metadata, one Store action and the resource links", async () => {
   const html = render();
   const title = /<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? "";
   assert.match(title, /temoto/i);
@@ -54,7 +54,7 @@ test("keeps public metadata, one Store action and footer resources", async () =>
   assert.ok(html.includes(`rel="icon" href="${markURL}" type="image/svg+xml" sizes="any"`));
   assert.ok(html.includes(`data-brand-mark-url="${markURL}"`), "hydration must reuse the server-rendered icon URL");
   const brandImages = [...html.matchAll(/<img\b[^>]*>/g)].filter(match => attribute(match[0], "src").startsWith("/temoto-mark.svg"));
-  assert.equal(brandImages.length, 3);
+  assert.equal(brandImages.length, 1);
   for (const [tag] of brandImages) assert.equal(attribute(tag, "src"), markURL);
   const faviconHash = createHash("sha256").update(readFileSync(new URL("../public/favicon-32.png", import.meta.url))).digest("hex").slice(0, 12);
   assert.ok(html.includes(`rel="icon" href="/favicon-32.png?v=${faviconHash}" type="image/png" sizes="32x32"`));
@@ -67,10 +67,11 @@ test("keeps public metadata, one Store action and footer resources", async () =>
   assert.equal(attribute(storeLinks[0], "aria-describedby"), "");
   assert.doesNotMatch(html, /chromewebstore\.google\.com\/detail\/temoto-proxy/);
 
-  const footer = /<footer\b[^>]*>([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? "";
-  assert.match(footer, /href="https:\/\/github\.com\/hayashiii-ghub\/temoto"[^>]*>GitHub<\/a>/);
-  assert.match(footer, /href="https:\/\/github\.com\/hayashiii-ghub\/temoto\/blob\/main\/browser\/temoto-chrome\/PRIVACY\.md"[^>]*>Privacy<\/a>/);
-  assert.equal(textContent(footer), "temoto GitHub Privacy");
+  assert.doesNotMatch(html, /<(header|footer)\b/);
+  const nav = /<nav\b[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? "";
+  assert.match(nav, /href="https:\/\/github\.com\/hayashiii-ghub\/temoto"[^>]*>GitHub<\/a>/);
+  assert.match(nav, /href="https:\/\/github\.com\/hayashiii-ghub\/temoto\/blob\/main\/browser\/temoto-chrome\/PRIVACY\.md"[^>]*>Privacy<\/a>/);
+  assert.equal(textContent(nav), "Add to Chrome GitHub Privacy");
 });
 
 test("ships browser bundles and font assets without a server runtime", () => {
