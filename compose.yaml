@@ -1,6 +1,6 @@
 # 依存導入・開発サーバー・ビルド・検査を container で行う。AI・Git・gh と cf の認証は Mac で行う
 x-dev: &dev
-  image: dev-environment:0.4.0
+  image: dev-environment:0.4.1
   volumes:
     - .:/workspace
     - node_modules:/workspace/site/node_modules
