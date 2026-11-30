@@ -12,11 +12,25 @@ The toolbar icon uses a fixed dark outline on a white panel, with transparent co
 
 For legacy temoto Proxy users, select Off in the old extension before recreating needed Fixed/PAC URL profiles in temoto. Existing legacy profiles remain available in the [retained source](browser/temoto-proxy/), covered by its [privacy policy](browser/temoto-proxy/PRIVACY.md).
 
-Development and release instructions: [AGENTS.md](AGENTS.md).
+## Development
+
+Everything builds and runs in Docker Compose ([`compose.yaml`](compose.yaml), image `dev-environment:0.4.0` with Node.js 26.13.1 and Bun 1.4.5, built from `dev-environment/` in `hayashiii-ghub/dotfiles`). Versions follow `site/.node-version`, `site/.bun-version` and each `packageManager`. Start Docker Desktop and run commands from the repository root. Dependencies and cache stay in named volumes.
+
+## Extensions
+
+The `chrome` service works in `browser/temoto-chrome/` and the `proxy` service in the legacy `browser/temoto-proxy/`.
+
+```sh
+docker compose run --rm chrome bun install --frozen-lockfile
+docker compose run --rm chrome bun run test
+docker compose run --rm chrome bun run build
+```
+
+Load `browser/temoto-chrome/dist/client` in Chrome with **Load unpacked** (`chrome://extensions`, Developer mode). `docker compose run --rm chrome bun run package` writes the Store ZIP to `browser/temoto-chrome/release/`. For the legacy extension, run `docker compose run --rm proxy bun install --frozen-lockfile` and `docker compose run --rm proxy bun run check`.
 
 ## Website on Cloudflare
 
-The website in `site/` uses Node.js 26.13.1 (`site/.node-version`), Bun 1.4.5 (`site/.bun-version`, `packageManager`), and the Docker Compose `dev` service ([`compose.yaml`](compose.yaml), image `dev-environment:0.3.0`, built from `dev-environment/` in `hayashiii-ghub/dotfiles`). `site/package.json` and `site/bun.lock` pin cf `1.0.0-rc.5` and Wrangler `4.168.0`. The default configuration targets `temoto-site-preview` without a custom domain. Explicit `--mode production` selects `temoto-site` and binds `temoto.shigoto.dev`, which Cloudflare serves. Start Docker Desktop and run from the repository root:
+The website in `site/` uses the `dev` service. `site/package.json` and `site/bun.lock` pin cf `1.0.0-rc.5` and Wrangler `4.168.0`. The default configuration targets `temoto-site-preview` without a custom domain. Explicit `--mode production` selects `temoto-site` and binds `temoto.shigoto.dev`, which Cloudflare serves. Run:
 
 ```sh
 docker compose run --rm dev bun install --frozen-lockfile
@@ -26,7 +40,7 @@ docker compose run --rm dev bun run cf:check
 docker compose run --rm --service-ports dev bun run cf:dev
 ```
 
-Open `http://localhost:8794`. Ctrl+C stops the preview and removes the container. `cf:check` rebuilds the site and the Cloudflare Build Output under `site/.cloudflare/`, then validates deployment without uploading. Dependencies and cache stay in the named volumes (`node_modules`, `home`).
+Open `http://localhost:8794`. Ctrl+C stops the preview and removes the container. `cf:check` rebuilds the site and the Cloudflare Build Output under `site/.cloudflare/`, then validates deployment without uploading.
 
 Manual deploys also run the cf pinned in `site/` inside Docker. The first time, run `docker compose run --rm dev node node_modules/cf/bin/cf auth login --no-browser` and approve the shown code in a browser; the login stays only in this project's `home` volume. To publish to the preview Worker, run `docker compose run --rm dev bun run cf:build`, then `docker compose run --rm dev node node_modules/cf/bin/cf deploy --prebuilt --worker temoto-site-preview`. This changes no custom domain or DNS.
 

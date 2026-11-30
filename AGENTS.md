@@ -1,37 +1,41 @@
-# Repository guide
+# AGENTS.md
 
-## Structure and checks
+## Layout and commands
 
-Run commands in the affected directory; use Node 22 for extensions and, for the site, the README's Docker Compose `dev` service (Node 26.13.1 / Bun 1.4.5), matching CI.
+Run installs, builds, tests and dev servers with Docker Compose from the repository root (`dev-environment:0.4.0`: Node 26.13.1, Bun 1.4.5). Bun handles dependencies and script entry points; scripts still run on Node, so do not add `--bun`. Git, gh, AI tools and the cf login stay on the Mac.
 
-| Directory | Purpose | Commands |
-| --- | --- | --- |
-| `browser/temoto-chrome/` | Main extension; edit `src/` | `npm ci`, `npm test`, `npm run build`, `npm run test:sites` |
-| `browser/temoto-proxy/` | Retained legacy extension | `npm ci`, `npm run check` |
-| `browser/shared/` | Shared design/capture tools | Check affected consumers |
-| `site/` | Static website; edit `src/` | `bun install --frozen-lockfile`, `bun run check`, `bun run test` |
+| Directory | What | Service | Checks |
+| --- | --- | --- | --- |
+| `browser/temoto-chrome/` | The product extension | `chrome` | `bun run test`, `bun run build`, `bun run test:sites` |
+| `browser/temoto-proxy/` | Legacy Proxy extension, kept for existing users | `proxy` | `bun run check` |
+| `browser/shared/` | Mark, icon and Store capture tools | — | Checks of the extensions that use it |
+| `site/` | Website on Cloudflare Workers | `dev` | `bun run check`, `bun run test`, `bun run cf:check` |
 
-Keep separate npm/Bun lockfiles and existing scripts. Do not edit generated `dist/`, `.build/`, `release/` or dependencies. Preserve the Chrome Sites build bridge/tests. The website builds `site/dist/` from `site/`; production is on Cloudflare.
+Example: `docker compose run --rm chrome bun run test`. Each directory has its own `bun.lock`; install with `bun install --frozen-lockfile`. Versions come from `site/.node-version`, `site/.bun-version` and each `packageManager`, and CI reads the same files. Do not edit `dist/`, `release/` or `node_modules/`. Add new devDependencies to the `development` group in `.github/dependabot.yml`, because Bun has no dependency-type matching there.
 
-Cloudflare uses `site/cloudflare.config.ts` and `site/wrangler.config.ts`, with pinned `cf` 1.0.0-rc.5 / Wrangler 4.168.0. Default/preview mode targets `temoto-site-preview` without a custom domain; explicit production mode targets `temoto-site` and declares only `temoto.shigoto.dev`. Unknown modes fail. Run site dependencies, checks, builds and cf commands with `docker compose run --rm dev …` (add `--service-ports` for `cf:dev`); cf login lives only in the project `home` volume. `bun run cf:check` and `bun run cf:check:production` rebuild and validate without uploading. Build Output is shared between modes; use the matching mode and explicit `--worker` target for every prebuilt command. rc.5 trusts Build Output when mode is omitted, so do not treat omitted mode as a preview safeguard. A production deploy also applies its custom domain and can replace existing DNS records without prompting in a non-interactive session. Omitting `domains` is not a detach operation.
+`scripts/prepare-sites-build.mjs`, `worker/` and `test:sites` in the Chrome extension emit a bundle for the former Sites hosting. Keep them until the owner decides whether to remove them.
 
-PRs describe changes and verification. Run previews yourself, check responsive/unpacked behavior when relevant, and stop servers afterward.
+## Website and Cloudflare
 
-## Product boundaries
+- Config lives in `site/cloudflare.config.ts` and `site/wrangler.config.ts`, with cf 1.0.0-rc.5 and Wrangler 4.168.0 pinned. The cf login lives only in the `home` volume.
+- The default mode targets `temoto-site-preview` without a custom domain. `--mode production` targets `temoto-site` and binds `temoto.shigoto.dev`. Unknown modes fail.
+- Both modes share one Build Output. Rebuild the intended mode right before any prebuilt command and pass the matching `--mode` and `--worker`. Omitting the mode trusts the Build Output, so it is not a preview safeguard.
+- A production deploy applies the custom domain and can replace DNS records without prompting. Removing `domains` does not detach it.
+- `cf:check` and `cf:check:production` validate without uploading. Merging to `main` deploys production through Workers Builds.
 
-- Main product: lowercase `temoto`, English-only, exactly Color Picker, Screenshot, CSS, Video Speed and Proxy. Use the selected T-panel mark, compact neutral controls, thin outlines and browser-following light/dark appearance. Keep errors inline and neutral. Override shared tokens locally so the retained legacy Proxy design is unchanged; keep environment/reset/settings surfaces and study assets out of the product.
-- Align the LP and interactive demos with the extension's monochrome appearance in both themes. Keep the existing concise copy, one Store CTA and no eyebrow. Use sample data and in-memory Proxy profiles without changing browser settings.
-- Restore page state after captures, including failures; appearance must not alter captured pixels. CSS exposes computed declarations. Confirm clipboard success. Keep unavailable-page detection quiet until a requested operation needs feedback.
-- Display actual video speed, including page-selected rates outside the controls' range. Never apply a previous choice to later/replaced videos. Ignore editable/modifier shortcuts and clean up page scripts/overlays. The explicitly opted-in WebMCP bridge exposes only availability and video-speed control in its own tab.
-- Main Proxy keeps required `proxy`, `regular_only` and Off that clears its override. Saving inactive profiles/drafts must not activate routing; active edits use Save & reapply. Do not add authentication, diagnostics, routing rules, import/export, incognito or extra host/webRequest access. Drafts exclude passwords and clear on Save/Cancel/Delete.
-- Preserve legacy source, advanced profiles and credentials without automatic migration/activation. Passwords stay session-only; exports omit credentials and replacement imports clear session passwords. Keep diagnostics public HTTP(S), without credentials/bodies/redirects, and Incognito opt-in/access. Preserve truthful failures and reversible Off. Allowlisted GET_SUMMARY returns identity/status only; OPEN_MANAGER directs users to the toolbar.
+## Product rules
 
-## Assets, capture and release
+- The product is lowercase `temoto`, English only, with exactly Color Picker, Screenshot, CSS, Video Speed and Proxy. Use the T-panel mark, compact neutral controls, thin outlines and browser-following light/dark appearance. Keep errors inline and neutral. Override shared tokens locally so the legacy Proxy design stays unchanged.
+- The website and its demos match the extension's monochrome look in both themes. Keep the concise copy, one Store CTA and no eyebrow. Demos use sample data and in-memory Proxy profiles and never change browser settings.
+- Captures restore page state, including on failure, and appearance must not alter captured pixels. CSS shows computed declarations. Confirm clipboard success. Stay quiet about unavailable pages until a requested operation needs feedback.
+- Video Speed shows the actual rate, including page-set rates outside the control range. Never apply a previous choice to later or replaced videos. Ignore shortcuts in editable fields or with modifiers, and clean up page scripts and overlays. The opt-in WebMCP bridge exposes only availability and video-speed control for its own tab.
+- Proxy in the product keeps the `proxy` permission, `regular_only` and an Off that clears its override. Saving inactive profiles or drafts must not activate routing; edits to the active profile use Save & reapply. Do not add authentication, diagnostics, routing rules, import/export, incognito or extra host/webRequest access. Drafts exclude passwords and clear on Save, Cancel and Delete.
+- The legacy Proxy extension keeps its source, advanced profiles and credentials, with no automatic migration or activation. Passwords stay session-only, exports omit credentials, and replacement imports clear session passwords. Diagnostics stay public HTTP(S) without credentials, bodies or redirects. Incognito stays opt-in. Allowlisted `GET_SUMMARY` returns identity and status only; `OPEN_MANAGER` directs users to the toolbar.
 
-Keep the legacy shared mark, existing icon commands and `store/assets/` originals. The LP mark and favicon follow `browser/temoto-chrome/icons/panel.svg`; keep `site/public/temoto-mark.svg` and `favicon-32.png` in sync with its geometry and white fill, using `#202124` for the LP outline and dividers. Preserve font/icon licenses and attribution; core Geist comes from `@fontsource-variable/geist@5.3.0`. Verify rendered badge fonts; retain a system fallback without styling page content. Keep design material outside deployed `site/public/`.
+## Assets and release
 
-Build the extension; run `node browser/shared/serve-store-capture.mjs` from root for built UI/sample data at `127.0.0.1:4190` (`TEMOTO_CAPTURE_PORT` overrides it). `/?product=chrome&lang=en` (or `ja`): 1280×800; add `&mode=promo`: 440×280. Set scale 1 after navigation, inspect saved dimensions/clipping/alpha and stop the server. Previews do not prove installed behavior or real traffic. OG source: `site/scripts/og.html` / `render-og.sh`; keep OG/X metadata aligned.
-
-`npm run package` in the extension directory creates a keyless Store ZIP in `release/`; unpacked builds retain the reserved identity. Never overwrite submitted ZIPs. Version bumps, website publication and Store submission/release need authorization. Verify package identity/permissions, native Chrome behavior, submission receipt and public status separately.
-
-Keep both `PRIVACY.md` policies at their existing public URLs and each `store/listing.md` as authoritative listing/permission/reviewer copy. Keep user guidance in README.md and work instructions in AGENTS.md; ask before creating another explanatory document.
+- `site/public/temoto-mark.svg` and `favicon-32.png` follow `browser/temoto-chrome/icons/panel.svg` (white fill, `#202124` outline on the website); a test checks the mark. Keep the `store/assets/` originals, font and icon licenses, and design material outside `site/public/`.
+- Store captures: build the extension, then run `node browser/shared/serve-store-capture.mjs` on the Mac (it has no dependencies and binds `127.0.0.1:4190`, overridable with `TEMOTO_CAPTURE_PORT`). Open `/?product=chrome&lang=en` (or `ja`) at 1280×800, and add `&mode=promo` for 440×280. Set the scale to 1 after navigating, check dimensions, clipping and alpha, then stop the server. The OG image comes from `site/scripts/og.html` and `render-og.sh`.
+- `bun run package` writes a keyless Store ZIP to `release/`. Never overwrite a submitted ZIP. Version bumps, deploys and Store submission need the owner's approval. Verify package identity and permissions, behavior in real Chrome, the submission receipt and the public status separately.
+- `PRIVACY.md` files stay at their public URLs. Each `store/listing.md` is the authoritative listing, permission and reviewer copy.
+- PRs state the change and how it was verified. Stop any preview server afterward. User guidance goes in README.md and agent rules here; ask before adding another document.

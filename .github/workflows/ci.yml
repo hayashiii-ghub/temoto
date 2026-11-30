@@ -53,21 +53,24 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: browser/temoto-chrome/package-lock.json
+          node-version-file: site/.node-version
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: site/.bun-version
 
       - name: Install Chrome extension dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Build Chrome extension
-        run: npm run build
+        run: bun run build
 
       - name: Test Chrome extension
-        run: npm run test:unit
+        run: bun run test:unit
 
       - name: Test Chrome extension Sites build
-        run: npm run test:sites
+        run: bun run test:sites
 
   proxy:
     runs-on: ubuntu-latest
@@ -82,12 +85,15 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: browser/temoto-proxy/package-lock.json
+          node-version-file: site/.node-version
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: site/.bun-version
 
       - name: Install Proxy extension dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Check Proxy extension
-        run: npm run check
+        run: bun run check
