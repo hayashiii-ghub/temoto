@@ -71,29 +71,3 @@ jobs:
 
       - name: Test Chrome extension Sites build
         run: bun run test:sites
-
-  proxy:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: browser/temoto-proxy
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: site/.node-version
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: site/.bun-version
-
-      - name: Install Proxy extension dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Check Proxy extension
-        run: bun run check

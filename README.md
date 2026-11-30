@@ -10,15 +10,13 @@ Open temoto from Chrome's toolbar and choose a tool. Proxy affects all regular C
 
 The toolbar icon uses a fixed dark outline on a white panel, with transparent corners. Its appearance may vary with custom Chrome themes.
 
-For legacy temoto Proxy users, select Off in the old extension before recreating needed Fixed/PAC URL profiles in temoto. Existing legacy profiles remain available in the [retained source](browser/temoto-proxy/), covered by its [privacy policy](browser/temoto-proxy/PRIVACY.md).
-
 ## Development
 
 Everything builds and runs in Docker Compose ([`compose.yaml`](compose.yaml), image `dev-environment:0.4.0` with Node.js 26.13.1 and Bun 1.4.5, built from `dev-environment/` in `hayashiii-ghub/dotfiles`). Versions follow `site/.node-version`, `site/.bun-version` and each `packageManager`. Start Docker Desktop and run commands from the repository root. Dependencies and cache stay in named volumes.
 
-## Extensions
+## Extension
 
-The `chrome` service works in `browser/temoto-chrome/` and the `proxy` service in the legacy `browser/temoto-proxy/`.
+The `chrome` service works in `browser/temoto-chrome/`.
 
 ```sh
 docker compose run --rm chrome bun install --frozen-lockfile
@@ -26,7 +24,7 @@ docker compose run --rm chrome bun run test
 docker compose run --rm chrome bun run build
 ```
 
-Load `browser/temoto-chrome/dist/client` in Chrome with **Load unpacked** (`chrome://extensions`, Developer mode). `docker compose run --rm chrome bun run package` writes the Store ZIP to `browser/temoto-chrome/release/`. For the legacy extension, run `docker compose run --rm proxy bun install --frozen-lockfile` and `docker compose run --rm proxy bun run check`.
+Load `browser/temoto-chrome/dist/client` in Chrome with **Load unpacked** (`chrome://extensions`, Developer mode). `docker compose run --rm chrome bun run package` writes the Store ZIP to `browser/temoto-chrome/release/`.
 
 ## Website on Cloudflare
 

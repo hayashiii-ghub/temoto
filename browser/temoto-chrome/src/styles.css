@@ -197,7 +197,6 @@ body[data-surface="capture"] { min-width: 320px; min-height: 100vh; background: 
 .capture-toolbar button[aria-pressed="true"] { background: var(--temoto-popup-accent); color: var(--temoto-popup-on-accent); }
 button:disabled { cursor: default; opacity: var(--temoto-popup-disabled-opacity); }
 
-/* temoto's native-style surfaces are scoped here; legacy Proxy keeps shared tokens. */
 body[data-surface="popup"], body[data-surface="capture"] {
   --temoto-popup-width: 360px;
   --temoto-popup-header-height: 56px;
