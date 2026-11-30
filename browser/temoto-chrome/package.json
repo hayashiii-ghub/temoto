@@ -14,7 +14,8 @@
     "test": "bun run typecheck:app && bun run build:extension-runtime && bun run test:unit",
     "test:unit": "node --test tests/*.test.mjs",
     "typecheck": "bun run typecheck:app && tsc -p tsconfig.extension.json --noEmit",
-    "typecheck:app": "tsc -p tsconfig.json"
+    "typecheck:app": "tsc -p tsconfig.json",
+    "store:artwork": "node store/artwork/render.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -28,6 +29,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "playwright": "1.65.1",
     "typescript": "^7.0.2",
     "vite": "8.4.0"
   }
