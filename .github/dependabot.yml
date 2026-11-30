@@ -36,6 +36,7 @@ updates:
           - "@types/chrome"
           - "@vitejs/plugin-react"
           - "cf"
+          - "playwright"
           - "typescript"
           - "vite"
           - "wrangler"

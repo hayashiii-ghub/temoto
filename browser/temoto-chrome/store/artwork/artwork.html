@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><style>
+@font-face { font-family: Geist; src: url("../../../../site/public/brand/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { font-family: Geist, sans-serif; color: #202124; background: #f1f3f4; -webkit-font-smoothing: antialiased; }
+body { overflow: hidden; position: relative; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: -.035em; }
+.shot { position: absolute; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(32,33,36,.08), 0 24px 64px rgba(32,33,36,.14); }
+.shot img { display: block; width: 100%; }
+h1 { font-weight: 600; letter-spacing: -.045em; line-height: 1.06; }
+.sub { color: #5f6368; line-height: 1.5; }
+.kicker { display: flex; align-items: center; gap: 10px; color: #5f6368; font-size: 20px; font-weight: 500; }
+/* The site's tool icons are light strokes for its dark theme. */
+.kicker img, .icons img { filter: brightness(0); }
+.kicker img { width: 24px; height: 24px; opacity: .6; }
+.icons { display: flex; gap: 26px; }
+.icons img { width: 34px; height: 34px; opacity: .7; }
+</style></head><body><script>
+// ?t=<tool>&shots=<folder of demo captures> renders one 1280×800 screenshot; ?promo renders the 440×280 tile.
+const q = new URLSearchParams(location.search);
+const tools = {
+  color: { name: "Color Picker", icon: "eyedropper", h: "Pick any color.", s: "Copy it as HEX, RGB or HSL." },
+  screenshot: { name: "Screenshot", icon: "scan", h: "Capture pages.", s: "Visible area or full page.<br>Copy or save a PNG." },
+  css: { name: "CSS", icon: "brackets-curly", h: "Inspect CSS.", s: "Copy its computed styles." },
+  video: { name: "Video Speed", icon: "gauge", h: "Set the pace.", s: "Popup controls or<br>G / D / S shortcuts." },
+  proxy: { name: "Proxy", icon: "arrows-left-right", h: "Switch proxies.", s: "Saved Fixed or PAC URL profiles,<br>through your own server." },
+};
+const icon = name => `../../../../site/public/tools/${name}.svg`;
+const mark = "../../../../site/public/temoto-mark.svg";
+let html;
+if (q.has("promo")) {
+  Object.assign(document.body.style, { width: "440px", height: "280px" });
+  html = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px">
+    <div class="brand" style="font-size:52px;gap:16px"><img src="${mark}" width="60" height="60" alt="">temoto</div>
+    <div class="icons">${Object.values(tools).map(t => `<img src="${icon(t.icon)}" alt="">`).join("")}</div></div>`;
+} else {
+  const tool = tools[q.get("t")], w = 500;
+  Object.assign(document.body.style, { width: "1280px", height: "800px" });
+  html = `<div class="brand" style="position:absolute;left:88px;top:72px;font-size:24px"><img src="${mark}" width="30" height="30" alt="">temoto</div>
+  <div style="position:absolute;left:88px;top:50%;transform:translateY(-50%);width:520px">
+    <p class="kicker"><img src="${icon(tool.icon)}" alt="">${tool.name}</p>
+    <h1 style="font-size:64px;margin-top:22px;white-space:nowrap">${tool.h}</h1>
+    <p class="sub" style="font-size:24px;margin-top:24px">${tool.s}</p></div>
+  <div class="shot" style="right:88px;top:50%;transform:translateY(-50%);width:${w}px;max-height:672px;border-radius:${w / 360 * 8}px"><img src="file://${q.get("shots")}/${q.get("t")}.png" alt=""></div>`;
+}
+document.body.insertAdjacentHTML("beforeend", html);
+</script></body></html>
