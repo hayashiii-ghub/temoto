@@ -2,7 +2,7 @@
 
 ## Structure and checks
 
-Run commands in the affected directory; use Node 22 for extensions and Bun 1.4.4 for the site, matching CI.
+Run commands in the affected directory; use Node 22 for extensions and, for the site, the README's Docker Compose `dev` service (Node 26.13.1 / Bun 1.4.5), matching CI.
 
 | Directory | Purpose | Commands |
 | --- | --- | --- |
@@ -11,9 +11,9 @@ Run commands in the affected directory; use Node 22 for extensions and Bun 1.4.4
 | `browser/shared/` | Shared design/capture tools | Check affected consumers |
 | `site/` | Static website; edit `src/` | `bun install --frozen-lockfile`, `bun run check`, `bun run test` |
 
-Keep separate npm/Bun lockfiles and existing scripts. Do not edit generated `dist/`, `.build/`, `release/` or dependencies. Preserve the Chrome Sites build bridge/tests. The website builds `site/dist/` from `site/`; retain the former Sites `.openai/hosting.json`. The Vercel project, deployments, and Vercel domain assignment were deleted on 2026-11-09 after backup and public verification; production remains on Cloudflare.
+Keep separate npm/Bun lockfiles and existing scripts. Do not edit generated `dist/`, `.build/`, `release/` or dependencies. Preserve the Chrome Sites build bridge/tests. The website builds `site/dist/` from `site/`; production is on Cloudflare.
 
-Cloudflare uses `site/cloudflare.config.ts` and `site/wrangler.config.ts`, with pinned `cf` 1.0.0-beta.28 / Wrangler 4.158.0 on Node 24.22.1. Default/preview mode targets `temoto-site-preview` without a custom domain; explicit production mode targets `temoto-site` and declares only `temoto.shigoto.dev`. Unknown modes fail. Follow README's dedicated Apple Container workflow; keep credentials on Mac. `bun run cf:check` and `bun run cf:check:production` rebuild and validate without uploading. Build Output is shared between modes; use the matching mode and explicit `--worker` target for every prebuilt command. beta.28 trusts Build Output when mode is omitted, so do not treat omitted mode as a preview safeguard. A production deploy also applies its custom domain and can replace existing DNS records without prompting in a non-interactive session. Restoring old DNS alone cannot recover deleted Vercel resources. Before returning traffic to Vercel, recreate and redeploy its project and verify the target; only then pause Cloudflare production publishing, detach the custom domain, and update DNS. Omitting `domains` is not a detach operation.
+Cloudflare uses `site/cloudflare.config.ts` and `site/wrangler.config.ts`, with pinned `cf` 1.0.0-rc.5 / Wrangler 4.168.0. Default/preview mode targets `temoto-site-preview` without a custom domain; explicit production mode targets `temoto-site` and declares only `temoto.shigoto.dev`. Unknown modes fail. Run site dependencies, checks, builds and cf commands with `docker compose run --rm dev …` (add `--service-ports` for `cf:dev`); cf login lives only in the project `home` volume. `bun run cf:check` and `bun run cf:check:production` rebuild and validate without uploading. Build Output is shared between modes; use the matching mode and explicit `--worker` target for every prebuilt command. rc.5 trusts Build Output when mode is omitted, so do not treat omitted mode as a preview safeguard. A production deploy also applies its custom domain and can replace existing DNS records without prompting in a non-interactive session. Omitting `domains` is not a detach operation.
 
 PRs describe changes and verification. Run previews yourself, check responsive/unpacked behavior when relevant, and stop servers afterward.
 

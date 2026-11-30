@@ -16,25 +16,22 @@ Development and release instructions: [AGENTS.md](AGENTS.md).
 
 ## Website on Cloudflare
 
-The website keeps its existing Bun 1.4.4 build. Cloudflare uses Node 24.22.1, `cf` 1.0.0-beta.28 and Wrangler 4.158.0, pinned in `site/package.json` and `site/bun.lock`. The default configuration targets `temoto-site-preview` without a custom domain. Explicit `--mode production` selects `temoto-site` and binds the existing `temoto.shigoto.dev` domain. On 2026-11-09, the former Vercel project, deployments, and Vercel domain assignment were deleted after backup and verification. Cloudflare continues to serve `temoto.shigoto.dev`.
-
-For automatic publishing, configure Cloudflare Workers Builds for `main` only, with Node 24.22.1, Bun 1.4.4, and root directory `site/`. Use build command `bun run check && bun run test && bun run cf:build:production` and deploy command `node node_modules/cf/bin/cf deploy --prebuilt --mode production --worker temoto-site`. The manual build and publication commands below remain available.
-
-Use the [shared Apple Container setup](/Users/hayashi/work/projects/dev-environment/README.md) with image `dev-environment:0.1.1`. Mount this checkout's `site/` at `/workspace`, use container `temoto-cf-preview-dev`, separate volumes `temoto-cf-preview-home` and `temoto-cf-preview-node-modules`, and map `127.0.0.1:8794` to container port `8794`. The source stays on Mac; dependencies and cache stay in the two volumes. Do not mount Mac credentials.
+The website in `site/` uses Node.js 26.13.1 (`site/.node-version`), Bun 1.4.5 (`site/.bun-version`, `packageManager`), and the Docker Compose `dev` service ([`compose.yaml`](compose.yaml), image `dev-environment:0.3.0`, built from `dev-environment/` in `hayashiii-ghub/dotfiles`). `site/package.json` and `site/bun.lock` pin cf `1.0.0-rc.5` and Wrangler `4.168.0`. The default configuration targets `temoto-site-preview` without a custom domain. Explicit `--mode production` selects `temoto-site` and binds `temoto.shigoto.dev`, which Cloudflare serves. Start Docker Desktop and run from the repository root:
 
 ```sh
-container start temoto-cf-preview-dev
-container exec -w /workspace temoto-cf-preview-dev bunx --package bun@1.4.4 bun install --frozen-lockfile
-container exec -w /workspace temoto-cf-preview-dev bunx --package bun@1.4.4 bun run check
-container exec -w /workspace temoto-cf-preview-dev bunx --package bun@1.4.4 bun run test
-container exec -w /workspace temoto-cf-preview-dev bunx --package bun@1.4.4 bun run cf:check
-container exec -w /workspace temoto-cf-preview-dev bunx --package bun@1.4.4 bun run cf:dev
+docker compose run --rm dev bun install --frozen-lockfile
+docker compose run --rm dev bun run check
+docker compose run --rm dev bun run test
+docker compose run --rm dev bun run cf:check
+docker compose run --rm --service-ports dev bun run cf:dev
 ```
 
-Open `http://localhost:8794`. Stop the preview with Ctrl+C, then `container stop temoto-cf-preview-dev`. `cf:check` rebuilds the site and Cloudflare Build Output, then validates deployment without uploading. Build Output is generated under `site/.cloudflare/`. On this Mac, cf is globally installed in the existing fnm Node 24.22.1 environment; the default Node remains 24.20.0. After building, publish from an authenticated Mac session in `site/` with `fnm exec --using=24.22.1 cf deploy --prebuilt --worker temoto-site-preview`. This changes only the preview Worker, with no custom domain or production DNS change.
+Open `http://localhost:8794`. Ctrl+C stops the preview and removes the container. `cf:check` rebuilds the site and the Cloudflare Build Output under `site/.cloudflare/`, then validates deployment without uploading. Dependencies and cache stay in the named volumes (`node_modules`, `home`).
 
-To prepare the production Worker without uploading, run `container exec -w /workspace temoto-cf-preview-dev bunx --package bun@1.4.4 bun run cf:check:production`. Both modes use the same Build Output directory, so rebuild the intended mode immediately before a later deploy. cf beta.28 rejects an explicitly mismatched mode, but omitting the mode trusts Build Output. Both check scripts specify the expected Worker name; a mismatched `--worker` is rejected. After review, the Mac command for production artifacts is `fnm exec --using=24.22.1 cf deploy --prebuilt --mode production --worker temoto-site`. It also applies the production custom domain, so treat it as a live DNS cutover and keep the domain declaration in source for later deployments.
+Manual deploys also run the cf pinned in `site/` inside Docker. The first time, run `docker compose run --rm dev node node_modules/cf/bin/cf auth login --no-browser` and approve the shown code in a browser; the login stays only in this project's `home` volume. To publish to the preview Worker, run `docker compose run --rm dev bun run cf:build`, then `docker compose run --rm dev node node_modules/cf/bin/cf deploy --prebuilt --worker temoto-site-preview`. This changes no custom domain or DNS.
 
-Restoring the saved Vercel CNAME alone cannot recover the deleted project or deployments. To return to Vercel, first recreate the project, redeploy the site, and verify the new deployment target. Only then pause Cloudflare production publishing, detach the custom domain, and update DNS to the verified target. Removing `domains` from this configuration alone does not detach an existing custom domain.
+Build and dry-run production with `docker compose run --rm dev bun run cf:check:production`. Both modes share one Build Output directory, so rebuild the intended mode immediately before a deploy. cf rc.5 rejects an explicitly mismatched mode, but omitting the mode trusts Build Output; both check scripts pass the expected `--worker`. After review, deploy production with `docker compose run --rm dev node node_modules/cf/bin/cf deploy --prebuilt --mode production --worker temoto-site`. It also applies the production custom domain, so treat it as a live DNS change and keep the domain declaration in source.
+
+Cloudflare Workers Builds publishes `main` only. Set the root directory to `site/`; Node.js and Bun come from `site/.node-version` and `packageManager` (26.13.1, 1.4.5), so do not set `NODE_VERSION` or `BUN_VERSION` in the dashboard. Use build command `bun run check && bun run test && bun run cf:build:production` and deploy command `node node_modules/cf/bin/cf deploy --prebuilt --mode production --worker temoto-site`.
 
 [MIT License](LICENSE)
