@@ -4,7 +4,6 @@
 /.wrangler/
 /.cloudflare/
 /coverage/
-/.vercel/
 /.site-build-*/
 /outputs/
 /work/
