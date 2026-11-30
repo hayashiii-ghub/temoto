@@ -99,7 +99,7 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
-On 2026-11-30 the screenshots were redrawn locally as five images, one per tool, each pairing a short headline from the listing's feature list with that tool's website demo captured at 2× in light mode (demo-only notes hidden). The promo tile shows the mark, the name and the five tool icons (34 px). All are sRGB JPEGs without alpha. They are not uploaded yet; the Store still shows the previous single screenshot and promo until the owner approves an upload.
+On 2026-11-30 the screenshots were redrawn locally as five images, one per tool, each pairing a short headline from the listing's feature list with that tool's website demo captured at 2× in light mode (demo-only notes hidden). The promo tile shows the mark, the name and the five tool icons (34 px). All are sRGB JPEGs without alpha. With the owner's approval they replaced the previous screenshot and promo in the dashboard draft (both previous files remain in git history), and the image-only update for 1.2.6 was submitted for review on 2026-11-30 with automatic publication after approval left on. The dashboard then showed **Awaiting review**; the review outcome and public appearance are unverified.
 
 The 1.2.3 launcher keeps hover highlights evenly inset and row dividers visible. Its English launcher screenshot and small promo tile were refreshed locally on 2026-10-28 with the T-panel mark and current light UI. Both exports are sRGB JPEGs without alpha; their dimensions and rendered contents were checked. The existing launcher screenshot and promo tile were retained for 1.2.4; its 128px Store icon was replaced with the fringe-free panel render and saved before submission.
 
