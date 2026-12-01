@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => {
       ...(mode === "production" ? { domains: ["temoto.shigoto.dev"] } : {}),
       compatibilityDate: "2026-11-09",
       observability: { enabled: true },
-      workersDev: true,
+      // 本番は独自ドメインだけで配信し、zone の bot 対策・WAF を迂回する入口を残さない。
+      workersDev: mode !== "production",
     },
   };
 });
