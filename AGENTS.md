@@ -14,9 +14,9 @@ Example: `docker compose run --rm chrome bun run test`. Each directory has its o
 
 ## Website and Cloudflare
 
-- Config lives in `site/cloudflare.config.ts` and `site/wrangler.config.ts`, with cf 1.0.0-rc.6 and Wrangler 4.168.0 pinned. The cf login lives only in the `home` volume.
-- The default mode targets `temoto-site-preview` without a custom domain. `--mode production` targets `temoto-site` and binds `temoto.shigoto.dev`. Unknown modes fail.
-- Both modes share one Build Output. Rebuild the intended mode right before any prebuilt command and pass the matching `--mode` and `--worker`. Omitting the mode trusts the Build Output, so it is not a preview safeguard.
+- Config lives in `site/cloudflare.config.ts` and `site/vite.config.ts` (Vite+; a small plugin renders `site/index.html` from `src/document.tsx`), with cf 1.0.0-rc.6 and Vite+ 1.8.0 pinned. `bun run check` is `vp check`, `bun run test` is Vitest. The cf login lives only in the `home` volume.
+- `--mode preview` (and the dev server) targets `temoto-site-preview` without a custom domain. `--mode production` targets `temoto-site` and binds `temoto.shigoto.dev`. Unknown modes fail.
+- Both modes share one Build Output. Rebuild the intended mode right before any prebuilt command and pass the matching `--mode` and `--worker`. Vite builds `production` when the mode is omitted.
 - A production deploy applies the custom domain and can replace DNS records without prompting. Removing `domains` does not detach it.
 - `cf:check` and `cf:check:production` validate without uploading. Merging to `main` deploys production through Workers Builds.
 
