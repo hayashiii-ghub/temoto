@@ -21,12 +21,14 @@ updates:
           - "@types/react"
           - "@types/react-dom"
         update-types: ["minor", "patch"]
-      # cf と wrangler はプレリリースを含め、常に同じ PR へ入れる。update-types は付けない。development より前で一致させる。
+      # cf と Vite+・Cloudflare の Vite プラグインはプレリリースを含め、常に同じ PR へ入れる。update-types は付けない。development より前で一致させる。
       cloudflare-toolchain:
         applies-to: version-updates
         patterns:
           - "cf"
-          - "wrangler"
+          - "vite-plus"
+          - "vite"
+          - "@cloudflare/vite-plugin"
       # Bunはdependency-typeの公式対応外のため、devDependencies追加時はこの一覧も更新する。
       development:
         applies-to: version-updates
@@ -39,7 +41,8 @@ updates:
           - "playwright"
           - "typescript"
           - "vite"
-          - "wrangler"
+          - "vite-plus"
+          - "@cloudflare/vite-plugin"
         update-types: ["minor", "patch"]
       production:
         applies-to: version-updates
