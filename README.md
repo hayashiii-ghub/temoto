@@ -28,7 +28,7 @@ Load `browser/temoto-chrome/dist/client` in Chrome with **Load unpacked** (`chro
 
 ## Website on Cloudflare
 
-The website in `site/` uses the `dev` service. `site/package.json` and `site/bun.lock` pin cf `1.0.0-rc.6`, Vite+ `1.8.0` and `@cloudflare/vite-plugin`. The page is rendered from React by a small plugin in `site/vite.config.ts`. `--mode preview` targets `temoto-site-preview` without a custom domain. Explicit `--mode production` selects `temoto-site` and binds `temoto.shigoto.dev`, which Cloudflare serves. Run:
+The website in `site/` uses the `dev` service. `site/package.json` and `site/bun.lock` pin cf `1.0.0`, Vite+ `1.9.0` and `@cloudflare/vite-plugin`. The page is rendered from React by a small plugin in `site/vite.config.ts`. `--mode preview` targets `temoto-site-preview` without a custom domain. Explicit `--mode production` selects `temoto-site` and binds `temoto.shigoto.dev`, which Cloudflare serves. Run:
 
 ```sh
 docker compose run --rm dev bun install --frozen-lockfile
