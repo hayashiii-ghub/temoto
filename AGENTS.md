@@ -14,7 +14,7 @@ Example: `docker compose run --rm chrome bun run test`. Each directory has its o
 
 ## Website and Cloudflare
 
-- Config lives in `site/cloudflare.config.ts` and `site/vite.config.ts` (Vite+; a small plugin renders `site/index.html` from `src/document.tsx`), with cf 1.0.0 and Vite+ 1.9.0 pinned. `bun run check` is `vp check`, `bun run test` is Vitest. The cf login lives only in the `home` volume.
+- Config lives in `site/cloudflare.config.ts` and `site/vite.config.ts` (Vite+; a small plugin renders `site/index.html` from `src/document.tsx`), with cf 1.1.0 and Vite+ 1.10.0 pinned. `bun run check` is `vp check`, `bun run test` is Vitest. The cf login lives only in the `home` volume.
 - `--mode preview` (and the dev server) targets `temoto-site-preview` without a custom domain. `--mode production` targets `temoto-site` and binds `temoto.shigoto.dev`. Unknown modes fail.
 - Both modes share one Build Output. Rebuild the intended mode right before any prebuilt command and pass the matching `--mode` and `--worker`. Vite builds `production` when the mode is omitted.
 - A production deploy applies the custom domain and can replace DNS records without prompting. Removing `domains` does not detach it.
