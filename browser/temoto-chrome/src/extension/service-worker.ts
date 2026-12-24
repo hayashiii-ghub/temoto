@@ -1,7 +1,6 @@
 import { savePendingCapture } from "./capture-store.js";
 import { withCaptureLock } from "./capture-lock.js";
-import { isTrustedProxyPopup } from "./proxy-core.js";
-import { createProxyRuntime } from "./proxy-runtime.js";
+import { startToolbarIconSync } from "./toolbar-icon.js";
 import {
   CAPTURE_INTERVAL_MS,
   CAPTURE_PRELOAD_SCROLL_INTERVAL_MS,
@@ -47,8 +46,6 @@ interface FullPageCaptureState {
 interface ExtensionMessage {
   type: string;
   speed?: unknown;
-  profile?: unknown;
-  profileId?: unknown;
 }
 
 interface PageDetection {
@@ -61,26 +58,6 @@ interface PageDetection {
 }
 
 const wait = (milliseconds: number) => new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
-const proxyMessages = new Set(["PROXY_GET_STATE", "PROXY_SAVE_PROFILE", "PROXY_DELETE_PROFILE", "PROXY_ACTIVATE", "PROXY_OFF"]);
-let proxyRuntime: ReturnType<typeof createProxyRuntime> | undefined;
-
-async function handleProxyMessage(message: ExtensionMessage, sender: chrome.runtime.MessageSender): Promise<Record<string, unknown>> {
-  if (!isTrustedProxyPopup(sender, chrome.runtime.id)) return { ok: false, error: "Proxy controls are available only in temoto's popup" };
-  const runtime = proxyRuntime ||= createProxyRuntime(chrome);
-  try {
-    switch (message.type) {
-      case "PROXY_GET_STATE": return { ok: true, state: await runtime.getState() };
-      case "PROXY_SAVE_PROFILE": return { ok: true, state: await runtime.saveProfile(message.profile) };
-      case "PROXY_DELETE_PROFILE": return { ok: true, state: await runtime.deleteProfile(message.profileId) };
-      case "PROXY_ACTIVATE": return { ok: true, state: await runtime.activate(message.profileId) };
-      case "PROXY_OFF": return { ok: true, state: await runtime.off() };
-      default: return { ok: false, error: "Unknown proxy message" };
-    }
-  } catch (error) {
-    const state = await runtime.getState().catch(() => undefined);
-    return { ok: false, error: error instanceof Error ? error.message : "Proxy operation failed", ...(state ? { state } : {}) };
-  }
-}
 
 async function activeTab(): Promise<chrome.tabs.Tab & { id: number; windowId: number }> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -217,12 +194,10 @@ async function setTemotoOverlayVisibility(tabId: number, hidden: boolean): Promi
       return;
     }
     captureWindow.__temotoCaptureOverlayState = saved;
-    for (const element of document.querySelectorAll<HTMLElement>("[data-temoto-inspect], [data-temoto-video-speed]")) {
+    for (const element of document.querySelectorAll<HTMLElement>("[data-temoto-video-speed]")) {
       if (!saved.some((item) => item.element === element)) {
         saved.push({ element, value: element.style.getPropertyValue("visibility"), priority: element.style.getPropertyPriority("visibility") });
       }
-      // Append after the inspector host's all: initial !important reset.
-      element.style.removeProperty("visibility");
       element.style.setProperty("visibility", "hidden", "important");
     }
   }, args: [hidden] });
@@ -390,7 +365,7 @@ async function captureFullPage(tab: CaptureTarget, captureFrame: () => Promise<s
         if (!hideFloatingElements && state.floatingElements.length === 0) {
           const maxFloatingHeight = window.innerHeight * 0.45;
           for (const element of document.body?.querySelectorAll<HTMLElement>("*") || []) {
-            if (element.matches("[data-temoto-inspect], [data-temoto-video-speed]")) continue;
+            if (element.matches("[data-temoto-video-speed]")) continue;
             const position = getComputedStyle(element).position;
             if (position !== "fixed" && position !== "sticky") continue;
             const rect = element.getBoundingClientRect();
@@ -475,7 +450,6 @@ async function captureFullPage(tab: CaptureTarget, captureFrame: () => Promise<s
 }
 
 async function handleMessage(message: ExtensionMessage, sender: chrome.runtime.MessageSender): Promise<Record<string, unknown>> {
-  if (proxyMessages.has(message?.type)) return handleProxyMessage(message, sender);
   switch (message.type) {
     case "DETECT_PAGE":
     case "GET_PAGE_STATE": {
@@ -532,11 +506,6 @@ async function handleMessage(message: ExtensionMessage, sender: chrome.runtime.M
       const result = await withCaptureLock(() => withCaptureTarget(captureFullPage));
       return { ok: true, ...result };
     }
-    case "START_MEASURE": {
-      const tab = await activeTab();
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content/measure.js"] });
-      return { ok: true };
-    }
     default:
       return { ok: false, error: "Unknown message" };
   }
@@ -548,3 +517,5 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   });
   return true;
 });
+
+startToolbarIconSync();

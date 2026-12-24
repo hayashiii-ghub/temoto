@@ -11,7 +11,7 @@ export function isValidHttpOrigin(value: unknown): boolean {
   }
 }
 
-const PAGE_DEPENDENT_TOOLS = new Set(["screenshot", "speed", "inspect"]);
+const PAGE_DEPENDENT_TOOLS = new Set(["screenshot", "speed"]);
 
 export function isPageToolAvailable(tool: string, page?: PageIdentity | null): boolean {
   return !PAGE_DEPENDENT_TOOLS.has(tool) || isValidHttpOrigin(page?.origin);

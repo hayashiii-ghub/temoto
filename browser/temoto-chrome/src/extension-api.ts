@@ -81,22 +81,6 @@ export function captureFullPage(): Promise<ExtensionResponse> {
   return sendExtensionMessage("CAPTURE_FULL_PAGE");
 }
 
-export async function startMeasure(): Promise<ExtensionResponse> {
-  if (!hasChromeApi()) {
-    await new Promise<void>((resolve, reject) => {
-      const script = document.createElement("script");
-      script.type = "module";
-      const source = import.meta.env?.DEV ? "/src/extension/content/measure.ts" : "./content/measure.js";
-      script.src = `${source}?preview=${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      script.onload = () => { script.remove(); resolve(); };
-      script.onerror = () => { script.remove(); reject(new Error(t("Could not start Inspect"))); };
-      document.documentElement.appendChild(script);
-    });
-    return { ok: true, preview: true };
-  }
-  return sendExtensionMessage("START_MEASURE");
-}
-
 export async function getSettings(): Promise<ExtensionSettings> {
   if (!hasChromeApi()) return defaultSettings;
   const raw = await chrome.storage.local.get({ ...defaultSettings }) as Partial<ExtensionSettings>;

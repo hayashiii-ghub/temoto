@@ -1,13 +1,12 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { createPanelIcon } from "./panel-icon.mjs";
-import { createToolbarIcon } from "./toolbar-icon.mjs";
+import { writeFile } from "node:fs/promises";
+import { renderIcon } from "./render-icon.mjs";
 
 const directory = new URL("../public/icons/", import.meta.url);
-await mkdir(directory, { recursive: true });
-for (const size of [16, 32, 48, 128]) {
-  await writeFile(new URL(`icon-${size}.png`, directory), createPanelIcon(size));
+for (const size of [16, 24, 32, 48, 128]) {
+  await writeFile(new URL(`icon-${size}.png`, directory), renderIcon(size).asPng());
 }
 for (const size of [16, 24, 32, 48]) {
-  await writeFile(new URL(`toolbar-${size}.png`, directory), createToolbarIcon(size));
+  await writeFile(new URL(`icon-dark-${size}.png`, directory), renderIcon(size, "dark").asPng());
 }
-console.log("Generated temoto Chrome panel and toolbar icons.");
+await writeFile(new URL("../../../site/public/favicon-32.png", import.meta.url), renderIcon(32).asPng());
+console.log("Generated temoto's icons and the website's favicon.");

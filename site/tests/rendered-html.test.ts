@@ -48,7 +48,7 @@ test("renders the selected English landing-page message without JavaScript", asy
   assert.doesNotMatch(text, /[\u3040-\u30ff\u3400-\u9fff]/);
   assert.doesNotMatch(
     text,
-    /Switch Origin|Site Reset|selected.region capture|authenticated proxy profiles|domain routing|connection diagnostics|built.in VPN|temoto for macOS|ShelfDrop/i,
+    /Switch Origin|Site Reset|selected.region capture|authenticated proxy profiles|domain routing|connection diagnostics|built.in VPN|temoto for macOS|ShelfDrop|\bCSS\b|\bProxy\b/i,
   );
 });
 
@@ -73,15 +73,6 @@ test("keeps public metadata, one Store action and the resource links", async () 
     .slice(0, 12);
   const markURL = `/temoto-mark.svg?v=${markHash}`;
   assert.ok(html.includes(`rel="icon" href="${markURL}" type="image/svg+xml" sizes="any"`));
-  assert.ok(
-    html.includes(`data-brand-mark-url="${markURL}"`),
-    "hydration must reuse the server-rendered icon URL",
-  );
-  const brandImages = [...html.matchAll(/<img\b[^>]*>/g)].filter((match) =>
-    attribute(match[0], "src").startsWith("/temoto-mark.svg"),
-  );
-  assert.equal(brandImages.length, 1);
-  for (const [tag] of brandImages) assert.equal(attribute(tag, "src"), markURL);
   const faviconHash = createHash("sha256")
     .update(readFileSync(new URL("../public/favicon-32.png", import.meta.url)))
     .digest("hex")
@@ -146,16 +137,16 @@ test("ships browser bundles and font assets without a server runtime", () => {
   assert.doesNotMatch(html, /_vinext|_next|chatgpt\.site|server\/index/);
 });
 
-test("renders the five launcher tools and sample playback rate without JavaScript", async () => {
+test("renders the three launcher tools and sample playback rate without JavaScript", async () => {
   const html = render();
-  const tools = ["Color Picker", "Screenshot", "CSS", "Video Speed", "Proxy"];
+  const tools = ["Color Picker", "Screenshot", "Video Speed"];
   const lists = [...html.matchAll(/<(ul|ol)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((match) => match[2]);
   const launcher = lists.find((list) => tools.every((tool) => textContent(list).includes(tool)));
-  assert.ok(launcher, "the launcher must expose all five tool names in server HTML");
+  assert.ok(launcher, "the launcher must expose all three tool names in server HTML");
   const rows = [...launcher.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((match) =>
     textContent(match[1]),
   );
-  assert.equal(rows.length, 5);
+  assert.equal(rows.length, 3);
   for (const tool of tools)
     assert.ok(
       rows.some((row) => row.includes(tool)),
@@ -172,13 +163,17 @@ test("keeps rendered assets, font licenses and OG source dependencies available"
     if (source.startsWith("/"))
       dependencies.add(new URL(`../public${source}`, import.meta.url).href);
   }
+  const icons = readFileSync(new URL("../public/tools/icons.svg", import.meta.url), "utf8");
+  for (const [, name] of html.matchAll(/href="\/tools\/icons\.svg#([\w-]+)"/g)) {
+    assert.ok(icons.includes(`id="${name}"`), `${name} must be in the icon file`);
+  }
   const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
   for (const match of css.matchAll(/url\("(\/[^"\n]+)"\)/g)) {
     dependencies.add(new URL(`../public${match[1]}`, import.meta.url).href);
   }
   const ogSource = new URL("../scripts/og.html", import.meta.url);
   const og = readFileSync(ogSource, "utf8");
-  for (const match of og.matchAll(/(?:src="|url\(")(\.\.\/public\/[^"\n]+)"/g)) {
+  for (const match of og.matchAll(/(?:src="|href="|url\(")(\.\.\/public\/[^"#\n]+)/g)) {
     dependencies.add(new URL(match[1], ogSource).href);
   }
   assert.ok(dependencies.size > 0, "the page and OG source must declare local assets");

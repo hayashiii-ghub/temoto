@@ -12,28 +12,21 @@ const shots = mkdtempSync(join(tmpdir(), "temoto-artwork-"));
 const outputs = [
   ["color", "screenshot-1-color-picker"],
   ["screenshot", "screenshot-2-screenshot"],
-  ["css", "screenshot-3-css"],
-  ["video", "screenshot-4-video-speed"],
-  ["proxy", "screenshot-5-proxy"],
+  ["video", "screenshot-3-video-speed"],
 ];
-// Show whole tool panels, hide notes that only make sense on the website demo, and pin the
-// code font: the container's generic monospace is proportional; Liberation Mono matches Courier's widths.
-const storeOnly = `.launcher-preview__surface{height:auto!important}.tool-demo{overflow:visible!important}.demo-code{max-height:none!important}.demo-code,.demo-code code{font-family:"Liberation Mono",monospace!important}
-.launcher-preview__header span{visibility:hidden}
-section[aria-label="CSS demo"] .demo-note,section[aria-label="Proxy demo"] .demo-note{display:none}`;
-
 const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
 try {
-  const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 2, colorScheme: "light" });
+  const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 1.5, colorScheme: "light" });
   await page.goto(site, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  await page.addStyleTag({ content: storeOnly });
-  const panel = page.locator(".launcher-preview");
+  // The moving square exists only on the website.
+  await page.addStyleTag({ content: ".sample-video { display: none !important }" });
+  const panel = page.locator(".launcher");
   const open = async (name) => { await page.getByRole("button", { name }).click(); await page.waitForTimeout(200); };
   const back = () => page.getByRole("button", { name: "Back to tools" }).click();
 
   await open(/^Color Picker$/);
-  for (const hex of ["#4B4B4B", "#080808", "#D8CFFA", "#C7B5FA"]) {
+  for (const hex of ["#E8EAED", "#9974F8", "#62625E", "#F4F4F2", "#4B4B4B", "#080808", "#D8CFFA", "#C7B5FA"]) {
     await page.getByRole("button", { name: "Pick a color" }).click();
     await page.getByRole("button", { name: `Pick ${hex}` }).click();
   }
@@ -42,22 +35,13 @@ try {
   await open(/^Screenshot$/);
   await page.getByRole("button", { name: /Visible area/ }).click();
   await page.waitForTimeout(400);
-  await page.evaluate(() => {
-    for (const note of document.querySelectorAll('section[aria-label="Screenshot demo"] .demo-note')) note.textContent = note.textContent.replace(" · Sample page", "");
-  });
+  // The extension's own preview shows its name here.
+  await page.getByText("Sample page").evaluate((label) => { label.firstChild.textContent = "temoto"; });
   await panel.screenshot({ path: join(shots, "screenshot.png") }); await back();
-
-  await open(/^CSS$/);
-  await page.getByRole("button", { name: /inspect heading/ }).click();
-  await panel.screenshot({ path: join(shots, "css.png") }); await back();
 
   await open(/^Video Speed/);
   await page.getByRole("button", { name: /^2×$/ }).click();
-  await panel.screenshot({ path: join(shots, "video.png") }); await back();
-
-  await open(/^Proxy$/);
-  await page.locator('section[aria-label="Proxy demo"] button[aria-pressed]').nth(1).click();
-  await panel.screenshot({ path: join(shots, "proxy.png") });
+  await panel.screenshot({ path: join(shots, "video.png") });
 
   const render = async (query, width, height, name) => {
     const art = await browser.newPage({ viewport: { width, height } });

@@ -61,11 +61,10 @@ function createCaptureWorker(t, { blockScroll = false, failCaptureAt = Infinity,
       removeProperty: (name) => properties.delete(name),
     };
   };
-  const inspector = { style: style({ all: "initial", visibility: { value: "visible", priority: "" } }), selectedElement: "#selected", matches: () => true };
   const badge = { style: style(), matches: () => true };
   const frameBadge = { style: style({ visibility: "visible" }), matches: () => true };
   const ordinary = { style: style({ visibility: { value: "visible", priority: "" } }), matches: () => false, getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 60, width: 1000, height: 60 }) };
-  const overlays = [inspector, badge];
+  const overlays = [badge];
   const root = { scrollWidth: 1000, scrollHeight: 2400, style: style({ "scroll-behavior": "smooth" }), appendChild(element) { styles.push(element); } };
   const body = { scrollWidth: 1000, scrollHeight: 2400, style: style(), querySelectorAll: () => [badge, ordinary] };
   const window = {
@@ -76,7 +75,7 @@ function createCaptureWorker(t, { blockScroll = false, failCaptureAt = Infinity,
   };
   const document = {
     documentElement: root, body, images: [], fonts: { ready: Promise.resolve() },
-    querySelectorAll: (selector) => selector === "[data-temoto-inspect], [data-temoto-video-speed]" ? overlays : [...overlays, ordinary],
+    querySelectorAll: (selector) => selector === "[data-temoto-video-speed]" ? overlays : [...overlays, ordinary],
     createElement: () => ({ remove() { this.removed = true; } }),
     getElementById: () => null,
   };
@@ -101,7 +100,7 @@ function createCaptureWorker(t, { blockScroll = false, failCaptureAt = Infinity,
       },
       async captureVisibleTab(windowId) {
         assert.equal(windowId, 1);
-        capturedOverlayStates.push([inspector, badge, frameBadge].map((element) => ({
+        capturedOverlayStates.push([badge, frameBadge].map((element) => ({
           value: element.style.getPropertyValue("visibility"), priority: element.style.getPropertyPriority("visibility"),
         })));
         if (capturedOverlayStates.length === failCaptureAt) throw new Error("Native capture failed");
@@ -133,7 +132,7 @@ function createCaptureWorker(t, { blockScroll = false, failCaptureAt = Infinity,
     async savePendingCapture(capture) { saved.push(structuredClone(capture)); return `capture-${saved.length}`; },
   };
   vm.runInNewContext(`${workerSource}\nglobalThis.captureMessage = handleMessage;`, context);
-  return { session, saved, opened, styles, root, window, inspector, badge, frameBadge, ordinary, capturedOverlayStates, waits, queries, activationListeners, message: (message, sender = {}) => context.captureMessage(message, sender) };
+  return { session, saved, opened, styles, root, window, badge, frameBadge, ordinary, capturedOverlayStates, waits, queries, activationListeners, message: (message, sender = {}) => context.captureMessage(message, sender) };
 }
 
 test("full-page capture preserves identical image sections and restores the original page", async (t) => {
@@ -162,11 +161,6 @@ test("a page that cannot advance fails without a partial export and still restor
 });
 
 function assertOverlaysRestored(page) {
-  assert.equal(page.inspector.style.getPropertyValue("visibility"), "visible");
-  assert.equal(page.inspector.style.getPropertyPriority("visibility"), "");
-  assert.equal(page.inspector.style.getPropertyValue("all"), "initial");
-  assert.equal(page.inspector.style.getPropertyPriority("all"), "important");
-  assert.equal(page.inspector.selectedElement, "#selected");
   assert.equal(page.badge.style.getPropertyValue("visibility"), "");
   assert.equal(page.badge.style.getPropertyPriority("visibility"), "");
   assert.equal(page.frameBadge.style.getPropertyValue("visibility"), "visible");
@@ -235,7 +229,7 @@ for (const type of ["CAPTURE_VISIBLE", "CAPTURE_FULL_PAGE"]) {
     assertOverlaysRestored(page);
   });
 
-  test(`${type} hides only temoto overlays in every frame and preserves inspector state`, async (t) => {
+  test(`${type} hides only temoto overlays in every frame`, async (t) => {
     const page = createCaptureWorker(t);
     await page.message({ type });
     assert.ok(page.capturedOverlayStates.length > 0);

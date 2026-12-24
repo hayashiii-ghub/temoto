@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="temoto panel mark">
-  <defs><clipPath id="panel"><rect x="8" y="8" width="112" height="112" rx="20"/></clipPath></defs>
-  <rect x="12" y="12" width="104" height="104" rx="16" fill="#fff"/>
-  <path d="M8 42H120 M64 42V120" data-icon-16-d="M8 44H120 M60 44V120" fill="none" stroke="#202124" stroke-width="7" clip-path="url(#panel)"/>
-  <rect x="12" y="12" width="104" height="104" rx="16" fill="none" stroke="#202124" stroke-width="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- 1 unit = 1px on a 2x screen. The grays, line width and top/bottom edges match Chrome's own toolbar icons; 29 wide keeps both panes equal and crisp. The faint panel keeps the outline visible on a surface of the opposite tone. -->
+  <style>g{fill:#fff;fill-opacity:.7;stroke:#474747}@media(prefers-color-scheme:dark){g{fill:#3c3c3c;fill-opacity:.8;stroke:#c7c7c7}}</style>
+  <g stroke-width="3"><rect x="2.5" y="3.5" width="26" height="25" rx="1.5"/><path d="M4 11.5h23M15.5 13v14"/></g>
 </svg>

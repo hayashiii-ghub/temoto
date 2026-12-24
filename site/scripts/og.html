@@ -37,15 +37,14 @@
       .brand {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 14px;
         font-size: 28px;
         font-weight: 600;
         letter-spacing: -0.035em;
       }
-      .brand img {
-        display: block;
-        width: 36px;
-        height: 36px;
+      .brand svg {
+        width: 33px;
+        height: 33px;
       }
       .composition {
         display: grid;
@@ -78,27 +77,28 @@
         display: block;
         width: 420px;
         height: auto;
-        border-radius: 8px;
-        box-shadow: 0 12px 32px -16px #20212430;
       }
     </style>
   </head>
   <body>
     <main>
       <header class="brand">
-        <img src="../public/temoto-mark.svg" alt="" /><span>temoto</span>
+        <svg viewBox="2 2 12 12" aria-hidden="true">
+          <use href="../public/tools/icons.svg#mark" width="16" height="16" />
+        </svg>
+        <span>temoto</span>
       </header>
       <section class="composition">
         <div class="copy">
           <h1><span>Less friction.</span><span>More doing.</span></h1>
           <p class="description">
-            <span>Color, capture, CSS, video, proxy.</span><span>All close at hand.</span>
+            <span>Color, capture, video.</span><span>All close at hand.</span>
           </p>
         </div>
         <img
           class="launcher"
           src="../public/showcase/chrome-launcher-2x.png"
-          alt="temoto's five tools: Color Picker, Screenshot, CSS, Video Speed, and Proxy"
+          alt="temoto's three tools: Color Picker, Screenshot and Video Speed"
         />
       </section>
     </main>
