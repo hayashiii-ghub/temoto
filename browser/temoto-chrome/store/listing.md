@@ -63,10 +63,10 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
-The 1.3.0 images were redrawn from zero on 2026-12-24. Each one is a flat color divided by the T-panel's lines. Every color code and pixel size printed in a screenshot is its own, the popup and capture preview are the built extension's screens, and the Screenshot image appears inside its own preview. They are RGB PNGs without alpha, because JPEG would shift the printed colors.
+The 1.3.0 screenshots, redrawn on 2026-12-25, are the built popup's own screens, edge to edge like the website's share image. Only the width of the popup differs, to fill the frame, and only the colors picked in Color Picker bring color. They are RGB PNGs without alpha, because JPEG would shift the color whose code is printed.
 
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
-- Screenshots for 1.3.0, in this order (1280 × 800 PNG): `store/assets/screenshot-1-color-picker-1280x800.png`, `screenshot-2-screenshot-1280x800.png`, `screenshot-3-video-speed-1280x800.png`.
+- Screenshots for 1.3.0, in this order (1280 × 800 PNG): `store/assets/screenshot-1-tools-1280x800.png`, `screenshot-2-color-picker-1280x800.png`, `screenshot-3-screenshot-1280x800.png`, `screenshot-4-video-speed-1280x800.png`. The tool list comes first because the Store opens on the first image.
 - Small promo tile for 1.3.0: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the name and the three tool icons, because the Store asks for the brand here instead of a screenshot or text.
 - Live with 1.2.6: the five numbered JPEG screenshots and `promo-small-440x280.jpg` in the same folder.
 
@@ -93,7 +93,7 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 - 2026-12-24: set version **1.3.0** in `package.json`, the source manifest and the version test. `bun run test` passed 117 tests, and `bun run package` verified the build.
 - Store ZIP: `release/temoto-v1.3.0.zip`, **136,721 bytes**, SHA-256 `830ad70682c6ab973b651b5f9fa38819c9670faebfdf7301bee88d3618b412fa`. Its manifest is 1.3.0 without `key` and asks for `activeTab`, `scripting`, `storage` and `clipboardWrite`; every other file matches the build. The unpacked ZIP passed 11 popup, shortcut, badge and capture checks in Chromium, in light and in dark.
 - Not checked yet: this version in the owner's Chrome, and a real eyedropper pick.
-- To submit: upload the ZIP, the three screenshots, the promo tile and the 128px icon, and remove the five old screenshots. Replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.
+- To submit: upload the ZIP, the four screenshots, the promo tile and the 128px icon, and remove the five old screenshots. Replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.
 - Keep these dashboard settings: the Website content and Web history disclosures, no remote code, the three certifications, free, public, all regions, and automatic publication after approval.
 
 ## Release history
