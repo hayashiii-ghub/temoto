@@ -93,15 +93,15 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
-The 1.3.0 images were redrawn from zero on 2026-12-24. Each one is a flat color divided by the T-panel's lines. Every color code and pixel size printed in an image is its own, the popup and capture preview are the built extension's screens, and the Screenshot image appears inside its own preview. They are RGB PNGs without alpha, because JPEG would shift the printed colors.
+The 1.3.0 images were redrawn from zero on 2026-12-24. Each one is a flat color divided by the T-panel's lines. Every color code and pixel size printed in a screenshot is its own, the popup and capture preview are the built extension's screens, and the Screenshot image appears inside its own preview. They are RGB PNGs without alpha, because JPEG would shift the printed colors.
 
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
 - Screenshots for 1.3.0, in this order (1280 × 800 PNG): `store/assets/screenshot-1-color-picker-1280x800.png`, `screenshot-2-screenshot-1280x800.png`, `screenshot-3-video-speed-1280x800.png`.
-- Small promo tile for 1.3.0: `store/assets/promo-small-440x280.png` (440 × 280 PNG).
+- Small promo tile for 1.3.0: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the name and the three tool icons, because the Store asks for the brand here instead of a screenshot or text.
 - Live with 1.2.6: the five numbered JPEG screenshots and `promo-small-440x280.jpg` in the same folder.
 - Optional marquee promo tile: 1400 × 560 PNG or JPEG.
 
-The website's OG and X metadata share `site/public/og-temoto.png` (1200 × 630), drawn by the same script. The Japanese launcher and legacy standalone Proxy images remain historical material.
+The website's OG and X metadata share `site/public/og-temoto.png` (1200 × 630), the popup's tool list edge to edge, drawn by the same script. The Japanese launcher and legacy standalone Proxy images remain historical material.
 
 On 2026-11-30 the screenshots were redrawn locally as five images, one per tool, each pairing a short headline from the listing's feature list with that tool's website demo captured at 2× in light mode (demo-only notes hidden). The promo tile shows the mark, the name and the five tool icons (34 px). All are sRGB JPEGs without alpha. With the owner's approval they replaced the previous screenshot and promo in the dashboard draft (both previous files remain in git history), and the image-only update for 1.2.6 was submitted for review on 2026-11-30 with automatic publication after approval left on. The dashboard then showed **Awaiting review**. On 2026-12-24 the public listing showed all five screenshots and the promo tile, and they matched the files in `store/assets/`, so the update is live.
 

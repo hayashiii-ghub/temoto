@@ -6,7 +6,7 @@
 <style>
 @font-face { font-family: Geist; src: url("/repo/site/public/brand/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
 * { box-sizing: border-box; margin: 0; }
-body { --ink: #202124; display: grid; gap: 4px; height: 100vh; overflow: hidden; background: var(--ink); color: var(--ink); font: 600 16px/1 Geist, sans-serif; white-space: nowrap; -webkit-font-smoothing: antialiased; }
+body { --ink: #202124; display: grid; grid-template: 243px 1fr / auto 1fr; gap: 4px; height: 100vh; overflow: hidden; background: var(--ink); color: var(--ink); font: 600 16px/1 Geist, sans-serif; white-space: nowrap; -webkit-font-smoothing: antialiased; }
 section { position: relative; overflow: hidden; background: var(--color); }
 section:first-of-type { grid-column: 1 / -1; }
 svg, img, canvas { display: block; flex: none; fill: currentColor; }
@@ -15,17 +15,13 @@ img { background: #fff; }
 /* The label Video Speed puts on a playing video. */
 .badge { position: absolute; min-width: 2.5em; padding: .17em .42em; border: .04em solid rgba(32, 33, 36, .18); background: rgba(255, 255, 255, .9); color: rgba(32, 33, 36, .9); line-height: 1.2; letter-spacing: -.01em; text-align: center; }
 
-.cover { --u: 1px; grid-template: 1fr calc(150 * var(--u)) / 1fr 1fr; }
-.cover.promo { --u: .4px; gap: 2px; }
-/* The em offsets cancel the space Geist leaves around the letters, so every margin is 50 units. */
-.cover h1 { position: absolute; left: calc(50 * var(--u) - .0465em); bottom: calc(50 * var(--u) - .147em); font-size: calc((100vw - 100 * var(--u)) * .3222); }
-.cover .badge { left: calc(50 * var(--u)); top: calc(50 * var(--u)); font-size: calc(47 * var(--u)); }
-.fact { display: flex; align-items: center; gap: .4em; padding-left: calc(40 * var(--u)); font-size: calc(74 * var(--u)); letter-spacing: -.045em; }
-.fact svg { width: 1em; height: 1em; }
-
-.tool { grid-template: 243px 1fr / auto 1fr; }
-.tool h1 { position: absolute; left: 40px; bottom: 32px; font-size: 180px; }
-.tool h1 + svg { position: absolute; right: 32px; top: 46px; width: 150px; height: 150px; }
+h1 { position: absolute; left: 40px; bottom: 32px; font-size: 180px; }
+h1 + svg { position: absolute; right: 32px; top: 46px; width: 150px; height: 150px; }
+.promo { grid-template: 1fr 92px / repeat(3, 1fr); gap: 2px; }
+.promo section { display: grid; place-items: center; }
+/* The padding cancels the space Geist leaves around the letters. */
+.promo h1 { position: static; padding: 0 .055em .07em 0; font-size: 129px; }
+.promo svg { width: 52px; height: 52px; }
 .pixels canvas { width: 640px; height: 560px; image-rendering: pixelated; }
 .pixels::before { content: ""; position: absolute; inset: 0; --grid: color-mix(in srgb, var(--color) 45%, #fff); background: linear-gradient(90deg, transparent 39px, var(--grid) 0) 0 0 / 40px 40px, linear-gradient(transparent 39px, var(--grid) 0) 0 0 / 40px 40px; }
 .pixels i { position: absolute; left: 200px; top: 320px; width: 39px; height: 39px; border: 5px solid #fff; outline: 5px solid var(--ink); }
@@ -42,10 +38,6 @@ const { image, color } = Object.fromEntries(new URLSearchParams(location.search)
 const icon = (name) => `<svg><use href="/repo/site/public/tools/icons.svg#${name}"/></svg>`;
 const badge = `<span class="badge">1.5×</span>`;
 
-const cover = `<section>${badge}<h1>temoto</h1></section>
-  <section class="fact">${icon("eyedropper")}${color}</section>
-  <section class="fact">${icon("scan")}${innerWidth} × ${innerHeight}</section>`;
-
 const tool = (name, glyph, panes) => `<section><h1>${name}</h1>${icon(glyph)}</section>${panes}`;
 
 function record() {
@@ -58,10 +50,9 @@ function record() {
 }
 
 document.body.style.setProperty("--color", color);
-document.body.className = image === "og" || image === "promo" ? `cover ${image}` : "tool";
+document.body.className = image;
 document.body.insertAdjacentHTML("beforeend", {
-  og: cover,
-  promo: cover,
+  promo: `<section><h1>temoto</h1></section>${["eyedropper", "scan", "gauge"].map((name) => `<section>${icon(name)}</section>`).join("")}`,
   color: tool("Color Picker", "eyedropper", `<img src="/shots/color.png" alt=""><section class="pixels"><canvas width="16" height="14"></canvas><i></i></section>`),
   screenshot: tool("Screenshot", "scan", `<img src="/shots/preview.png" alt="">`),
   speed: tool("Video Speed", "gauge", `<img src="/shots/speed.png" alt=""><section class="video">${record()}<div class="bar">${icon("pause")}<i></i></div>${badge}</section>`),
