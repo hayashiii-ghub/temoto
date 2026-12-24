@@ -6,7 +6,7 @@ A Chrome extension with Color Picker, Screenshot, and Video Speed.
 - [Install from Chrome Web Store](https://chromewebstore.google.com/detail/temoto-for-chrome/gcncgknjklghkoeiapcbdghodepnllid)
 - [Privacy policy](browser/temoto-chrome/PRIVACY.md)
 
-Open temoto from Chrome's toolbar and choose a tool. The toolbar icon switches with Chrome's light or dark appearance, read from open web pages. With a Chrome Web Store theme it may not match the toolbar, but it stays visible.
+Open temoto from Chrome's toolbar and choose a tool. The toolbar icon switches with Chrome's light or dark appearance, read from open web pages. Until one has loaded, it is a gray outline that suits both. With a Chrome Web Store theme it may not match the toolbar, but it stays visible.
 
 ## Development
 

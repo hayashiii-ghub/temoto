@@ -58,10 +58,10 @@
     "default_title": "__MSG_actionTitle__",
     "default_popup": "index.html",
     "default_icon": {
-      "16": "icons/icon-16.png",
-      "24": "icons/icon-24.png",
-      "32": "icons/icon-32.png",
-      "48": "icons/icon-48.png"
+      "16": "icons/icon-neutral-16.png",
+      "24": "icons/icon-neutral-24.png",
+      "32": "icons/icon-neutral-32.png",
+      "48": "icons/icon-neutral-48.png"
     }
   },
   "icons": {

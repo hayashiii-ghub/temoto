@@ -41,7 +41,7 @@ test("the toolbar icon ends on the latest appearance and returns to it when Chro
   const event = (name) => ({ addListener(listener) { listeners[name] = listener; } });
   const icons = [];
   const delays = [20, 0];
-  let darkToolbar = true;
+  let darkToolbar;
   globalThis.chrome = {
     action: { async setIcon({ path }) {
       await wait(delays.shift() ?? 0);
@@ -53,6 +53,10 @@ test("the toolbar icon ends on the latest appearance and returns to it when Chro
   };
 
   startToolbarIconSync();
+  await wait(5);
+  assert.deepEqual(icons, [], "the manifest's icon stays until a page reports the appearance");
+  darkToolbar = true;
+  listeners.changed({ darkToolbar: {} });
   await wait(5);
   darkToolbar = false;
   listeners.changed({ darkToolbar: {} });
