@@ -21,7 +21,7 @@ updates:
           - "@types/react"
           - "@types/react-dom"
         update-types: ["minor", "patch"]
-      # cf と Vite+・Cloudflare の Vite プラグインはプレリリースを含め、常に同じ PR へ入れる。update-types は付けない。development より前で一致させる。
+      # cf と Vite+・Cloudflare の Vite プラグインはプレリリースを含め、常に同じ PR へ入れる。update-types は付けない。production より前で一致させる。
       cloudflare-toolchain:
         applies-to: version-updates
         patterns:
@@ -37,12 +37,8 @@ updates:
           - "@types/bun"
           - "@types/chrome"
           - "@vitejs/plugin-react"
-          - "cf"
           - "playwright"
           - "typescript"
-          - "vite"
-          - "vite-plus"
-          - "@cloudflare/vite-plugin"
         update-types: ["minor", "patch"]
       production:
         applies-to: version-updates

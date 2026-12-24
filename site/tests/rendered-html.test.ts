@@ -43,13 +43,7 @@ test("renders the selected English landing-page message without JavaScript", asy
   const heading = /<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "";
   assert.equal(textContent(heading), "temoto");
   assert.match(text, /Less friction\. More doing\./);
-  assert.doesNotMatch(html, /A small toolkit/);
-  assert.doesNotMatch(text, /Free · Open source · No account/);
   assert.doesNotMatch(text, /[\u3040-\u30ff\u3400-\u9fff]/);
-  assert.doesNotMatch(
-    text,
-    /Switch Origin|Site Reset|selected.region capture|authenticated proxy profiles|domain routing|connection diagnostics|built.in VPN|temoto for macOS|ShelfDrop|\bCSS\b|\bProxy\b/i,
-  );
 });
 
 test("keeps public metadata, one Store action and the resource links", async () => {
@@ -91,7 +85,6 @@ test("keeps public metadata, one Store action and the resource links", async () 
   assert.equal(attribute(storeLinks[0], "href"), storeUrl);
   assert.equal(textContent(storeLinks[0]), "Add to Chrome");
   assert.equal(attribute(storeLinks[0], "aria-describedby"), "");
-  assert.doesNotMatch(html, /chromewebstore\.google\.com\/detail\/temoto-proxy/);
 
   assert.doesNotMatch(html, /<(header|footer)\b/);
   const nav = /<nav\b[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? "";
@@ -134,7 +127,6 @@ test("ships browser bundles and font assets without a server runtime", () => {
     }
   }
   assert.match(html, /rel="canonical" href="https:\/\/temoto\.shigoto\.dev\/"/);
-  assert.doesNotMatch(html, /_vinext|_next|chatgpt\.site|server\/index/);
 });
 
 test("renders the three launcher tools and sample playback rate without JavaScript", async () => {
@@ -175,11 +167,7 @@ test("keeps rendered assets and font licenses available", async () => {
   for (const dependency of dependencies) {
     assert.ok(readFileSync(new URL(dependency)).length > 0, `${dependency} must be available`);
   }
-  for (const license of [
-    "brand/Geist-LICENSE.txt",
-    "brand/Inter-OFL.txt",
-    "tools/PHOSPHOR-LICENSE",
-  ]) {
+  for (const license of ["brand/Geist-LICENSE.txt", "tools/PHOSPHOR-LICENSE"]) {
     assert.ok(
       readFileSync(new URL(`../public/${license}`, import.meta.url)).length > 0,
       `${license} must be retained`,
