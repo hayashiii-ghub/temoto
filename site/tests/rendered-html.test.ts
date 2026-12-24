@@ -155,7 +155,7 @@ test("renders the three launcher tools and sample playback rate without JavaScri
   assert.match(rows.find((row) => row.includes("Video Speed")) ?? "", /1\.5×/);
 });
 
-test("keeps rendered assets, font licenses and OG source dependencies available", async () => {
+test("keeps rendered assets and font licenses available", async () => {
   const html = render();
   const dependencies = new Set<string>();
   for (const match of html.matchAll(/<img\b[^>]*>/g)) {
@@ -171,12 +171,7 @@ test("keeps rendered assets, font licenses and OG source dependencies available"
   for (const match of css.matchAll(/url\("(\/[^"\n]+)"\)/g)) {
     dependencies.add(new URL(`../public${match[1]}`, import.meta.url).href);
   }
-  const ogSource = new URL("../scripts/og.html", import.meta.url);
-  const og = readFileSync(ogSource, "utf8");
-  for (const match of og.matchAll(/(?:src="|href="|url\(")(\.\.\/public\/[^"#\n]+)/g)) {
-    dependencies.add(new URL(match[1], ogSource).href);
-  }
-  assert.ok(dependencies.size > 0, "the page and OG source must declare local assets");
+  assert.ok(dependencies.size > 0, "the page must declare local assets");
   for (const dependency of dependencies) {
     assert.ok(readFileSync(new URL(dependency)).length > 0, `${dependency} must be available`);
   }

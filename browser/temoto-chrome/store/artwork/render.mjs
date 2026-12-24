@@ -1,60 +1,91 @@
-// Redraws the Store screenshots and promo tile in ../assets from the website's tool demos.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Draws the Store images and the website's share image from the built extension.
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const site = process.env.TEMOTO_SITE_URL || "https://temoto.shigoto.dev/";
-const artwork = fileURLToPath(new URL("./artwork.html", import.meta.url));
-const assets = fileURLToPath(new URL("../assets/", import.meta.url));
-const shots = mkdtempSync(join(tmpdir(), "temoto-artwork-"));
-const outputs = [
-  ["color", "screenshot-1-color-picker"],
-  ["screenshot", "screenshot-2-screenshot"],
-  ["video", "screenshot-3-video-speed"],
-];
-const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
-try {
-  const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 1.5, colorScheme: "light" });
-  await page.goto(site, { waitUntil: "networkidle" });
+const repo = fileURLToPath(new URL("../../../../", import.meta.url));
+const assets = "browser/temoto-chrome/store/assets";
+// PNG, because each image prints its own color code and JPEG would shift the color.
+const images = {
+  og: { color: "#FFA9C2", width: 1200, height: 630, file: "site/public/og-temoto.png" },
+  promo: { color: "#FFA9C2", width: 440, height: 280, file: `${assets}/promo-small-440x280.png` },
+  color: { color: "#FFC629", width: 1280, height: 800, file: `${assets}/screenshot-1-color-picker-1280x800.png` },
+  screenshot: { color: "#7CC4FF", width: 1280, height: 800, file: `${assets}/screenshot-2-screenshot-1280x800.png` },
+  speed: { color: "#5FD38D", width: 1280, height: 800, file: `${assets}/screenshot-3-video-speed-1280x800.png` },
+};
+const history = [images.color, ...Object.values(images)].map(({ color }) => color);
+const saved = { lastColor: history[0], colorHistory: [...new Set([...history, "#202124", "#F0432A", "#B9A6FF", "#A6EAD0"])], colorFormat: "hex" };
+
+const origin = "https://temoto.test";
+const shots = {};
+const browser = await chromium.launch();
+
+async function open(path, width, height, scale = 1) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "light" });
+  await page.route(`${origin}/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname.startsWith("/shots/")) return route.fulfill({ contentType: "image/png", body: shots[pathname.slice(7, -4)] ?? "" });
+    return route.fulfill({ path: pathname.startsWith("/repo/") ? join(repo, pathname.slice(6)) : join(repo, "browser/temoto-chrome/dist/client", pathname) });
+  });
+  await page.addInitScript((stored) => {
+    const state = { hostname: "example.com", origin: "https://example.com", url: "https://example.com/", title: "Example", videoCount: 1, playbackRate: 1.5 };
+    window.chrome = {
+      runtime: { id: "artwork", getURL: (file) => `/${file}`, onMessage: { addListener() {}, removeListener() {} }, sendMessage: async () => ({ ok: true, page: state }) },
+      storage: { local: { get: async (defaults) => ({ ...defaults, ...stored }), set: async () => {} } },
+    };
+  }, saved);
+  await page.goto(origin + path, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  // The moving square exists only on the website.
-  await page.addStyleTag({ content: ".sample-video { display: none !important }" });
-  const panel = page.locator(".launcher");
-  const open = async (name) => { await page.getByRole("button", { name }).click(); await page.waitForTimeout(200); };
-  const back = () => page.getByRole("button", { name: "Back to tools" }).click();
+  return page;
+}
 
-  await open(/^Color Picker$/);
-  for (const hex of ["#E8EAED", "#9974F8", "#62625E", "#F4F4F2", "#4B4B4B", "#080808", "#D8CFFA", "#C7B5FA"]) {
-    await page.getByRole("button", { name: "Pick a color" }).click();
-    await page.getByRole("button", { name: `Pick ${hex}` }).click();
+// Scaled so the 360px popup covers its pane without being resampled.
+async function popup(tool, width) {
+  const page = await open("/index.html", 360, 640, width / 360);
+  await page.getByRole("button", { name: tool }).click();
+  await page.mouse.move(0, 639);
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.waitForTimeout(200);
+  const png = await page.locator("main").screenshot();
+  await page.close();
+  return png;
+}
+
+async function preview(png) {
+  const page = await open("/capture.html", 800, 346, 1.6);
+  const id = await page.evaluate(async (dataUrl) => {
+    const store = await import("/capture-store.js");
+    return store.savePendingCapture({ type: "single", dataUrl, viewport: { width: 1280, height: 800 } });
+  }, `data:image/png;base64,${png.toString("base64")}`);
+  await page.goto(`${origin}/capture.html?id=${id}`, { waitUntil: "networkidle" });
+  await page.getByText("1280 × 800 px").waitFor();
+  await page.waitForTimeout(200);
+  const shot = await page.screenshot();
+  await page.close();
+  return shot;
+}
+
+async function draw(name) {
+  const { color, width, height } = images[name];
+  const page = await open(`/repo/browser/temoto-chrome/store/artwork/artwork.html?image=${name}&color=${encodeURIComponent(color)}`, width, height);
+  const png = await page.screenshot();
+  await page.close();
+  return png;
+}
+
+try {
+  [shots.color, shots.speed] = await Promise.all([popup(/^Color Picker$/, 639), popup(/^Video Speed/, 746)]);
+  for (const name in images) {
+    let png = await draw(name);
+    // The preview shows the image it is part of; three rounds fill every level that fits.
+    for (let round = 0; name === "screenshot" && round < 3; round++) {
+      shots.preview = await preview(png);
+      png = await draw(name);
+    }
+    writeFileSync(join(repo, images[name].file), png);
+    console.log(images[name].file);
   }
-  await panel.screenshot({ path: join(shots, "color.png") }); await back();
-
-  await open(/^Screenshot$/);
-  await page.getByRole("button", { name: /Visible area/ }).click();
-  await page.waitForTimeout(400);
-  // The extension's own preview shows its name here.
-  await page.getByText("Sample page").evaluate((label) => { label.firstChild.textContent = "temoto"; });
-  await panel.screenshot({ path: join(shots, "screenshot.png") }); await back();
-
-  await open(/^Video Speed/);
-  await page.getByRole("button", { name: /^2×$/ }).click();
-  await panel.screenshot({ path: join(shots, "video.png") });
-
-  const render = async (query, width, height, name) => {
-    const art = await browser.newPage({ viewport: { width, height } });
-    await art.goto(`file://${artwork}?${query}`);
-    await art.evaluate(() => document.fonts.ready);
-    await art.waitForTimeout(150);
-    await art.screenshot({ path: join(assets, `${name}.jpg`), type: "jpeg", quality: 92 });
-    await art.close();
-  };
-  for (const [tool, name] of outputs) await render(`t=${tool}&shots=${encodeURIComponent(shots)}`, 1280, 800, `${name}-1280x800`);
-  await render("promo", 440, 280, "promo-small-440x280");
-  console.log(`Wrote ${outputs.length} screenshots and the promo tile to ${assets}`);
 } finally {
   await browser.close();
-  rmSync(shots, { recursive: true, force: true });
 }

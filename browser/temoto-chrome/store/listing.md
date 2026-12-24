@@ -6,7 +6,7 @@ Version **1.2.5** was submitted for review on **2026-10-29** at approximately **
 
 Version **1.2.6** is live. On **2026-12-24** the public listing showed version **1.2.6**, updated **November 30, 2026**, with the five current screenshots and the small promo tile.
 
-The copy below is for the next version, which has three tools and has **not been submitted**. The copy that is live with 1.2.6 is [this file at `ec9920a`](https://github.com/hayashiii-ghub/temoto/blob/ec9920a32af3244b419d8dfa5aa80bad4fb99d6c/browser/temoto-chrome/store/listing.md).
+The copy below is for version **1.3.0**, which has three tools. Its ZIP and images are ready, and it has **not been submitted**. The copy that is live with 1.2.6 is [this file at `ec9920a`](https://github.com/hayashiii-ghub/temoto/blob/ec9920a32af3244b419d8dfa5aa80bad4fb99d6c/browser/temoto-chrome/store/listing.md).
 
 This is the authoritative listing, permission, privacy-disclosure, and reviewer copy. The [historical Store notes](https://github.com/hayashiii-ghub/temoto/blob/92f621abd979fdfe2dcfaef3ecf5bbd602522be6/browser/temoto-chrome/CHROMEWEBSTORE.md) and [2026-09-13 handoff](https://github.com/hayashiii-ghub/temoto/blob/92f621abd979fdfe2dcfaef3ecf5bbd602522be6/browser/STORE-HANDOFF-2026-09-13.md) describe earlier source states.
 
@@ -93,18 +93,21 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
+The 1.3.0 images were redrawn from zero on 2026-12-24. Each one is a flat color divided by the T-panel's lines. Every color code and pixel size printed in an image is its own, the popup and capture preview are the built extension's screens, and the Screenshot image appears inside its own preview. They are RGB PNGs without alpha, because JPEG would shift the printed colors.
+
+- Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
+- Screenshots for 1.3.0, in this order (1280 × 800 PNG): `store/assets/screenshot-1-color-picker-1280x800.png`, `screenshot-2-screenshot-1280x800.png`, `screenshot-3-video-speed-1280x800.png`.
+- Small promo tile for 1.3.0: `store/assets/promo-small-440x280.png` (440 × 280 PNG).
+- Live with 1.2.6: the five numbered JPEG screenshots and `promo-small-440x280.jpg` in the same folder.
+- Optional marquee promo tile: 1400 × 560 PNG or JPEG.
+
+The website's OG and X metadata share `site/public/og-temoto.png` (1200 × 630), drawn by the same script. The Japanese launcher and legacy standalone Proxy images remain historical material.
+
 On 2026-11-30 the screenshots were redrawn locally as five images, one per tool, each pairing a short headline from the listing's feature list with that tool's website demo captured at 2× in light mode (demo-only notes hidden). The promo tile shows the mark, the name and the five tool icons (34 px). All are sRGB JPEGs without alpha. With the owner's approval they replaced the previous screenshot and promo in the dashboard draft (both previous files remain in git history), and the image-only update for 1.2.6 was submitted for review on 2026-11-30 with automatic publication after approval left on. The dashboard then showed **Awaiting review**. On 2026-12-24 the public listing showed all five screenshots and the promo tile, and they matched the files in `store/assets/`, so the update is live.
 
 The 1.2.3 launcher keeps hover highlights evenly inset and row dividers visible. Its English launcher screenshot and small promo tile were refreshed locally on 2026-10-28 with the T-panel mark and current light UI. Both exports are sRGB JPEGs without alpha; their dimensions and rendered contents were checked. The existing launcher screenshot and promo tile were retained for 1.2.4; its 128px Store icon was replaced with the fringe-free panel render and saved before submission.
 
 The 1.2.5 graphics use the current 128px icon and freshly captured English screenshot and promo tile. The text, layout and five-tool launcher are preserved; the app logo and icon outline colors reflect the current build. Both JPEGs use sRGB and have no alpha. All three assets were uploaded and saved in the existing Store item on 2026-10-29. The old common screenshot was removed, leaving exactly one current English screenshot.
-
-- Store icon: `public/icons/icon-128.png` (128 × 128 PNG).
-- Screenshots live with 1.2.6, one per tool (1280 × 800 JPEG): `store/assets/screenshot-1-color-picker-1280x800.jpg`, `screenshot-2-screenshot-1280x800.jpg`, `screenshot-3-css-1280x800.jpg`, `screenshot-4-video-speed-1280x800.jpg`, `screenshot-5-proxy-1280x800.jpg`.
-- Small promo tile: `store/assets/promo-small-440x280.jpg` (440 × 280 JPEG).
-- Optional marquee promo tile: 1400 × 560 PNG or JPEG.
-
-The site showcase is a 362 × 181 PNG of the three-tool launcher; the OG and X metadata share the refreshed 1200 × 630 PNG. The Japanese launcher and legacy standalone Proxy images remain historical material.
 
 On 2026-10-14, old common Store screenshots were removed, leaving one latest English image. The canonical 128 × 128 PNG icon was uploaded again and saved. The existing small promo tile visually matched the current asset and was retained. A Japanese screenshot had been saved before upload, but it is not displayed by the English-only 1.2.0 draft and remains local reference material.
 
@@ -180,8 +183,11 @@ The toolbar icon uses less padding so it appears larger, with size-specific rend
 - 2026-11-30: submitted an image-only update; see [Graphic assets](#graphic-assets).
 - 2026-12-24: the public listing showed version **1.2.6** (187KiB, English, updated November 30, 2026) with the new images.
 
-## Next version (not submitted)
+## 1.3.0 preparation record (not submitted)
 
 - 2026-12-24: removed CSS and Proxy with its `proxy` permission, leaving Color Picker, Screenshot and Video Speed. The popup, capture preview and website demos now share one ruled layout. The toolbar icon now follows the gray, line width and height of Chrome's own toolbar icons and switches with Chrome's light or dark appearance. The Store icon, the popup and the website use the same line mark.
 - A proxy left on in 1.2.6 stays on after the update, and the new version cannot clear it. Select Off in 1.2.6 first, or remove temoto from Chrome.
-- Before submission: choose the version number, run `bun run package`, regenerate the Store images (three screenshots and the promo tile), upload the redrawn 128px Store icon, and replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.
+- 2026-12-24: set version **1.3.0** in `package.json`, the source manifest and the version test. `bun run test` passed 117 tests, and `bun run package` verified the build.
+- Store ZIP: `release/temoto-v1.3.0.zip`, **134,594 bytes**, SHA-256 `b40fc760e0342b0d7fe3849c6590253a2e62f25d4951be98f1e1b91cf137d4ab`. Its manifest is 1.3.0 without `key` and asks for `activeTab`, `scripting`, `storage` and `clipboardWrite`; every other file matches the build. The unpacked ZIP passed 11 popup, shortcut, badge and capture checks in Chromium, in light and in dark.
+- Not checked yet: this version in the owner's Chrome, and a real eyedropper pick.
+- To submit: upload the ZIP, the three screenshots, the promo tile and the 128px icon, and remove the five old screenshots. Replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.

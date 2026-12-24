@@ -33,6 +33,12 @@ test("checked-in icons and the website's favicon match the mark", () => {
   }
 });
 
+test("the 128px icon keeps the Store's 96px artwork size", () => {
+  const { pixels } = renderIcon(128);
+  const drawn = Array.from({ length: 128 }, (_, x) => pixels[(64 * 128 + x) * 4 + 3] > 0);
+  assert.deepEqual([drawn.indexOf(true), drawn.lastIndexOf(true)], [16, 111]);
+});
+
 test("toolbar icons line up with Chrome's icons and keep equal, crisp panes on 2x screens", () => {
   for (const [scheme, stroke] of [["light", 0x47], ["dark", 0xc7]]) {
     const { pixels } = renderIcon(32, scheme);
