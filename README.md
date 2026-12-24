@@ -8,7 +8,7 @@ A Chrome extension with Color Picker, Screenshot, and Video Speed.
 
 Open temoto from Chrome's toolbar and choose a tool.
 
-The toolbar icon uses a fixed dark outline on a white panel, with transparent corners. Its appearance may vary with custom Chrome themes.
+The toolbar icon uses a fixed dark gray outline on a translucent white panel, with transparent corners. Its appearance may vary with custom Chrome themes.
 
 ## Development
 

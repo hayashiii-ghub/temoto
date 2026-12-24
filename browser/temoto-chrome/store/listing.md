@@ -120,7 +120,7 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 
 **Full reviewer test steps**
 
-1. Open an HTTP(S) page and click the temoto toolbar icon. Confirm the launcher has exactly Color Picker, Screenshot, and Video Speed. Its controls and page overlays remain English when Chrome or the page uses another language. Change the light/dark preference and verify that the popup, capture preview and video badges follow it. Check the fixed dark-outline icon with a white panel and transparent corners against standard light and dark toolbars; its appearance can vary with custom Chrome themes.
+1. Open an HTTP(S) page and click the temoto toolbar icon. Confirm the launcher has exactly Color Picker, Screenshot, and Video Speed. Its controls and page overlays remain English when Chrome or the page uses another language. Change the light/dark preference and verify that the popup, capture preview and video badges follow it. Check the fixed dark-gray-outline icon with a translucent white panel and transparent corners against standard light and dark toolbars; its appearance can vary with custom Chrome themes.
 2. Pick a color with Chrome's native eyedropper. Confirm HEX/RGB/HSL copy, revisit the tool, and check that only actual picks enter the latest-eight history. Selecting a history color must not create a duplicate.
 3. Capture the visible area and the full page. Confirm that these are the only two capture actions, with no Capture options section. Confirm separate capture previews, image dimensions, Fit/100% zoom, Copy, and Save PNG. Reload a preview within an hour to confirm it retains its own capture; its Close action deletes that capture.
 4. On a page with HTML5 video, use the popup and G/D/S shortcuts. Confirm commands stay within 0.25–5× and controls/badges follow actual page rate changes. Changing or inserting a video must keep its own rate; external rates outside the control range must be displayed accurately. Editable fields and modifier combinations must keep normal typing behavior. A page without video shows No video.
@@ -182,6 +182,6 @@ The toolbar icon uses less padding so it appears larger, with size-specific rend
 
 ## Next version (not submitted)
 
-- 2026-12-24: removed CSS and Proxy with its `proxy` permission, leaving Color Picker, Screenshot and Video Speed. The popup, capture preview and website demos now share one ruled layout.
+- 2026-12-24: removed CSS and Proxy with its `proxy` permission, leaving Color Picker, Screenshot and Video Speed. The popup, capture preview and website demos now share one ruled layout. The toolbar icon now follows the gray, line width and height of Chrome's own toolbar icons.
 - A proxy left on in 1.2.6 stays on after the update, and the new version cannot clear it. Select Off in 1.2.6 first, or remove temoto from Chrome.
 - Before submission: choose the version number, run `bun run package`, regenerate the Store images (three screenshots and the promo tile), and replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.

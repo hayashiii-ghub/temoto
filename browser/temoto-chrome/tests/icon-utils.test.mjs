@@ -60,31 +60,28 @@ test("toolbar icons match the outline source at every supported size", () => {
   }
 });
 
-test("the 16px toolbar divider is crisp with white panels and transparent corners", () => {
-  const { pixels } = renderToolbarIcon(16);
-  const stroke = [32, 33, 36, 255];
-  const pixel = (x, y) => [...pixels.subarray((y * 16 + x) * 4, (y * 16 + x) * 4 + 4)];
-  assert.deepEqual(pixel(7, 8), stroke);
-  assert.deepEqual(pixel(5, 6), stroke);
-  assert.deepEqual(pixel(5, 8), [255, 255, 255, 255]);
-  assert.deepEqual(pixel(10, 8), [255, 255, 255, 255]);
-  assert.deepEqual(pixel(8, 4), [255, 255, 255, 255]);
-  assert.equal(pixel(0, 0)[3], 0);
+test("the toolbar icon lines up with Chrome's icons and keeps equal, crisp panes on 2x screens", () => {
+  const { pixels } = renderToolbarIcon(32);
+  const at = (x, y) => {
+    const [value, , , alpha] = pixels.subarray((y * 32 + x) * 4, (y * 32 + x) * 4 + 4);
+    return alpha === 0 ? " " : alpha === 255 && value === 71 ? "#" : alpha < 255 && value === alpha ? "." : "?";
+  };
+  const line = (pixel) => Array.from({ length: 32 }, (_, i) => pixel(i)).join("");
+  assert.equal(line((y) => at(15, y)), "  ###.....####################  ");
+  assert.equal(line((x) => at(x, 20)), " ###..........###..........###  ");
 });
 
-test("toolbar strokes retain contrast against their opaque panel at every size", () => {
-  const luminance = (rgb) => rgb.map((value) => value / 255)
-    .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
-    .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+test("toolbar strokes stay distinct from the panel even on a black toolbar", () => {
+  const luminance = (value) => value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4;
   for (const size of [16, 24, 32, 48]) {
     const { pixels } = renderToolbarIcon(size);
-    const colors = [];
+    // resvg premultiplies alpha, so each value is already the color on black.
+    const values = { panel: 0, stroke: 255 };
     for (let offset = 0; offset < pixels.length; offset += 4) {
-      if (pixels[offset + 3] === 255) colors.push([...pixels.subarray(offset, offset + 3)]);
+      values.panel = Math.max(values.panel, pixels[offset]);
+      if (pixels[offset + 3] === 255) values.stroke = Math.min(values.stroke, pixels[offset]);
     }
-    assert.ok(colors.some((rgb) => rgb.every((value) => value === 255)), "panel must stay opaque white");
-    const stroke = Math.min(...colors.map(luminance));
-    assert.ok(1.05 / (stroke + 0.05) >= 7, "dark stroke must contrast against the white panel");
+    assert.ok((luminance(values.panel) + 0.05) / (luminance(values.stroke) + 0.05) >= 3, `${size}px`);
   }
 });
 
