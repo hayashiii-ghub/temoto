@@ -11,8 +11,7 @@
     "activeTab",
     "scripting",
     "storage",
-    "clipboardWrite",
-    "proxy"
+    "clipboardWrite"
   ],
   "background": {
     "service_worker": "service-worker.js",

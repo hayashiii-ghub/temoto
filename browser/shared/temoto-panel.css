@@ -1,0 +1,196 @@
+/* The ruled panel shared by the extension and the website's demo.
+   A line belongs to the gap between two neighbours: .rows draws it above, .row and .cols on the left.
+   So lines run edge to edge and never double up. */
+:root {
+  color-scheme: light dark;
+  --paper: #fff;
+  --ink: #202124;
+  --muted: #5f6368;
+  --faint: #9aa0a6;
+  --line: #bdc1c6;
+  --fill: #f1f3f4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #202124;
+    --ink: #e8eaed;
+    --muted: #9aa0a6;
+    --faint: #5f6368;
+    --line: #5f6368;
+    --fill: #303134;
+  }
+}
+
+.panel {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+:where(.panel, .panel *) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+:where(.panel button) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+:where(.panel strong, .panel h2) {
+  font-size: inherit;
+  font-weight: 600;
+}
+:where(.panel button:enabled:hover, .panel a:hover) {
+  background: var(--fill);
+}
+/* Quick saves disable controls for a moment; the delay keeps them from flashing. */
+.panel :disabled {
+  color: var(--faint);
+  cursor: default;
+  transition: color 0s 0.15s;
+}
+.panel :focus-visible {
+  outline: 2px solid;
+  outline-offset: -2px;
+}
+
+/* Cells */
+.row > *,
+.cols > * {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+.cols {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.cols > * {
+  justify-content: center;
+}
+.rows > * + * {
+  border-top: 1px solid var(--line);
+}
+.row > * + *,
+.cols > * + * {
+  border-left: 1px solid var(--line);
+}
+.cols > [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  outline-offset: -4px;
+}
+
+/* Cell contents */
+.row > .icon {
+  box-sizing: content-box;
+  flex: 0 0 44px;
+  justify-content: center;
+}
+/* The mark and the name are one thing, so no line parts them. */
+.brand > .icon + .label {
+  border-left-color: transparent;
+}
+.label {
+  flex: 1;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.meta,
+.note {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.meta {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.note {
+  padding: 12px;
+}
+.note[role="alert"] {
+  background: var(--fill);
+  color: var(--ink);
+}
+.display {
+  display: grid;
+  place-content: center;
+  height: 88px;
+  font-size: 56px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.keys {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+}
+.keys kbd {
+  margin-right: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+.swatch {
+  height: 88px;
+  forced-color-adjust: none;
+}
+.swatches {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.swatches > * {
+  background: var(--swatch);
+  forced-color-adjust: none;
+}
+.swatches > :last-child:not(:nth-child(8)) {
+  border-right: 1px solid var(--line);
+}
+/* Two-tone rings stay visible on every color. */
+.swatches > [aria-pressed="true"] {
+  background: var(--swatch);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset 0 0 0 4px var(--paper);
+}
+.swatches > :focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset 0 0 0 4px var(--paper),
+    inset 0 0 0 6px var(--ink);
+}
+.stage {
+  overflow: auto;
+  background: var(--fill);
+}
+.stage > * {
+  display: block;
+  margin-inline: auto;
+  outline: 1px solid var(--line);
+}
+@media (forced-colors: active) {
+  .cols > [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

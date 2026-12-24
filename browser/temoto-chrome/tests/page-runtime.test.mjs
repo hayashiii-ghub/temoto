@@ -18,7 +18,7 @@ function createPageWorker({
   failAt = 1,
   fetchResource = async () => { throw new Error("Unexpected fetch"); },
 } = {}) {
-  const calls = { queries: 0, scripts: [], messages: [], proxy: 0, storage: 0, fetches: [] };
+  const calls = { queries: 0, scripts: [], messages: [], storage: 0, fetches: [] };
   let messageListener;
   const chrome = {
     tabs: {
@@ -54,7 +54,6 @@ function createPageWorker({
       onMessage: { addListener(listener) { messageListener = listener; } },
     },
   };
-  Object.defineProperty(chrome, "proxy", { get() { calls.proxy++; throw new Error("Unexpected Proxy access"); } });
   const context = {
     chrome, Error, URL, startToolbarIconSync() {},
     async fetch(url) {
@@ -62,8 +61,6 @@ function createPageWorker({
       return fetchResource(url);
     },
     withCaptureLock: (operation) => operation(),
-    isTrustedProxyPopup: () => true,
-    createProxyRuntime() { calls.proxy++; throw new Error("Unexpected Proxy runtime"); },
   };
   vm.runInNewContext(`${workerSource}\nglobalThis.pageMessage = handleMessage;`, context);
   return {
@@ -94,7 +91,6 @@ test("GET_VIDEO_BADGE_FONT returns the fixed bundled font as JSON-safe bytes", a
     assert.deepEqual(worker.calls.fetches, ["chrome-extension://temoto/fonts/geist-latin-wght-normal.woff2"]);
     assert.equal(worker.calls.queries, 0);
     assert.equal(worker.calls.scripts.length, 0);
-    assert.equal(worker.calls.proxy, 0);
     assert.equal(worker.calls.storage, 0);
   }
 });
@@ -181,7 +177,6 @@ for (const type of ["DETECT_PAGE", "GET_PAGE_STATE"]) {
       assert.deepEqual(await worker.message(type), unavailable, url);
       assert.equal(worker.calls.queries, 1);
       assert.equal(worker.calls.scripts.length, 0);
-      assert.equal(worker.calls.proxy, 0);
       assert.equal(worker.calls.storage, 0);
     }
   });
@@ -200,7 +195,6 @@ for (const type of ["DETECT_PAGE", "GET_PAGE_STATE"]) {
     ]) {
       const worker = createPageWorker({ failure });
       assert.deepEqual(await worker.message(type), unavailable, failure);
-      assert.equal(worker.calls.proxy, 0);
       assert.equal(worker.calls.storage, 0);
     }
   });
@@ -208,7 +202,6 @@ for (const type of ["DETECT_PAGE", "GET_PAGE_STATE"]) {
   test(`${type} leaves unrelated scripting failures available to its caller`, async () => {
     const worker = createPageWorker({ failure: "Could not load file: content/video-speed.js" });
     await assert.rejects(worker.message(type), /Could not load file/);
-    assert.equal(worker.calls.proxy, 0);
   });
 
   test(`${type} aggregates videos across frames and preserves the actual external rate`, async () => {
@@ -223,7 +216,6 @@ for (const type of ["DETECT_PAGE", "GET_PAGE_STATE"]) {
     assert.equal(worker.calls.queries, 1);
     assert.ok(worker.calls.scripts.every(({ target }) => target.tabId === 7 && target.allFrames === true));
     assert.equal(worker.calls.scripts.filter(({ files }) => files).length, type === "DETECT_PAGE" ? 1 : 0);
-    assert.equal(worker.calls.proxy, 0);
     assert.equal(worker.calls.storage, 0);
   });
 }
@@ -243,8 +235,8 @@ test("ordinary google.com pages and Store-like hostname or path prefixes remain 
   }
 });
 
-test("explicit CSS, video and capture actions still reject access-denied failures", async () => {
-  for (const type of ["START_MEASURE", "SET_VIDEO_SPEED", "CAPTURE_VISIBLE", "CAPTURE_FULL_PAGE"]) {
+test("explicit video and capture actions still reject access-denied failures", async () => {
+  for (const type of ["SET_VIDEO_SPEED", "CAPTURE_VISIBLE", "CAPTURE_FULL_PAGE"]) {
     const worker = createPageWorker({ failure: "Cannot access a chrome:// URL" });
     await assert.rejects(worker.message(type), /Cannot access a chrome:\/\/ URL/);
   }

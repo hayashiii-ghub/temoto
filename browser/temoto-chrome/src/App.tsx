@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { MouseEventHandler, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import {
   ArrowLeft,
   ArrowsOutLineVertical,
-  ArrowsLeftRight,
-  BracketsCurly,
   Camera,
   Copy,
-  DownloadSimple,
   Eyedropper,
   Scan,
   Gauge,
@@ -24,7 +21,6 @@ import {
   pickColor,
   saveSettings,
   setVideoSpeed,
-  startMeasure,
 } from "./extension-api.ts";
 import type {
   ExtensionSettings,
@@ -40,117 +36,66 @@ import {
 import { formatColor, addColorToHistory } from "./color-utils.ts";
 import type { ColorFormat } from "./color-utils.ts";
 import { localizeError, t } from "./i18n.ts";
-import ProxyPanel from "./ProxyPanel.tsx";
 
-const TOOL_DEFINITIONS = {
-  color: { title: t("Color Picker"), icon: Eyedropper },
-  screenshot: { title: t("Screenshot"), icon: Scan },
-  speed: { title: t("Video Speed"), icon: Gauge },
-  proxy: { title: "Proxy", icon: ArrowsLeftRight },
-} satisfies Record<string, { title: string; icon: PhosphorIcon }>;
+const TOOL_TITLES = {
+  color: t("Color Picker"),
+  screenshot: t("Screenshot"),
+  speed: t("Video Speed"),
+};
 
-type ToolId = keyof typeof TOOL_DEFINITIONS;
+type ToolId = keyof typeof TOOL_TITLES;
 type CaptureKind = "visible" | "full";
 
 function errorMessage(error: unknown, fallback: string): string {
   return localizeError(error, fallback);
 }
 
-function Brand({ descriptor }: { descriptor?: string }) {
+function Mark() {
   const panelClip = useId();
   return (
-    <div className="brand-lockup">
-      <svg className="brand-mark" width="20" height="20" viewBox="0 0 128 128" fill="var(--temoto-brand-fill)" stroke="var(--temoto-popup-bg)" aria-hidden="true">
-        <defs><clipPath id={panelClip}><rect x="8" y="8" width="112" height="112" rx="20" /></clipPath></defs>
-        <rect x="12" y="12" width="104" height="104" rx="16" stroke="none" />
-        <path d="M8 42H120 M64 42V120" fill="none" strokeWidth="7" clipPath={`url(#${panelClip})`} />
-        <rect x="12" y="12" width="104" height="104" rx="16" fill="none" strokeWidth="8" />
-      </svg>
-      <div className="brand-name">
-        <span>temoto</span>
-        {descriptor && <span className="brand-context"> {descriptor}</span>}
-      </div>
-    </div>
+    <svg width="20" height="20" viewBox="0 0 128 128" fill="var(--ink)" stroke="var(--paper)" aria-hidden="true">
+      <defs><clipPath id={panelClip}><rect x="8" y="8" width="112" height="112" rx="20" /></clipPath></defs>
+      <rect x="12" y="12" width="104" height="104" rx="16" stroke="none" />
+      <path d="M8 42H120 M64 42V120" fill="none" strokeWidth="7" clipPath={`url(#${panelClip})`} />
+      <rect x="12" y="12" width="104" height="104" rx="16" fill="none" strokeWidth="8" />
+    </svg>
   );
 }
 
-function IconButton({ label, children, onClick }: {
-  label: string;
-  children: ReactNode;
-  onClick: MouseEventHandler<HTMLButtonElement>;
-}) {
+function Row({ icon: Icon, children, ...button }: { icon: PhosphorIcon } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className="icon-button" type="button" aria-label={label} title={label} onClick={onClick}>
-      {children}
+    <button className="row" type="button" {...button}>
+      <span className="icon"><Icon size={20} aria-hidden="true" /></span>
+      <span className="label">{children}</span>
     </button>
   );
 }
 
-function ToolError({ message }: { message: string }) {
-  return message ? <p className="tool-error" role="alert">{message}</p> : null;
-}
-
-function LauncherRow({ icon: Icon, label, meta, metaAccent = false, error, busy = false, onClick, disabled = false }: {
-  icon: PhosphorIcon;
-  label: string;
-  meta?: ReactNode;
-  metaAccent?: boolean;
-  error?: string;
-  busy?: boolean;
-  onClick: MouseEventHandler<HTMLButtonElement>;
-  disabled?: boolean;
-}) {
-  return (
-    <button className={`launcher-card${error ? " has-error" : ""}`} type="button" onClick={onClick} disabled={disabled} aria-busy={busy || undefined} title={disabled && !busy ? t("Unavailable on this page") : undefined}>
-      <Icon size={20} weight="regular" aria-hidden="true" />
-      <span className="launcher-label"><strong>{label}</strong>{error && <small className="launcher-error" role="alert">{error}</small>}</span>
-      {meta && <span className={`launcher-meta${metaAccent ? " is-accent" : ""}`}>{meta}</span>}
-    </button>
-  );
-}
-
-function ToolScreenHeader({ tool, onBack }: {
-  tool: (typeof TOOL_DEFINITIONS)[ToolId];
-  onBack: MouseEventHandler<HTMLButtonElement>;
-}) {
-  const Icon = tool.icon;
-  return (
-    <header className="tool-screen-header">
-      <IconButton label={t("Back to tools")} onClick={onBack}><ArrowLeft size={20} aria-hidden="true" /></IconButton>
-      <div className="tool-screen-identity">
-        <Icon size={20} weight="regular" aria-hidden="true" />
-        <strong>{tool.title}</strong>
-      </div>
-    </header>
-  );
-}
-
-function SpeedControl({ speed, onChange, disabled }: {
+function SpeedControl({ speed, onChange }: {
   speed: number;
   onChange: (speed: number) => void | Promise<void>;
-  disabled: boolean;
 }) {
   const update = (value: number) => onChange(clampPlaybackSpeed(value));
   return (
-    <div className="speed-control">
-      <div className="speed-value"><span>{speed}</span><small>×</small></div>
-      <div className="speed-presets" role="group" aria-label={t("Playback speed presets")}>
+    <>
+      <div className="display">{speed}×</div>
+      <div className="cols" role="group" aria-label={t("Playback speed presets")}>
         {SPEED_PRESETS.map((value) => (
-          <button key={value} type="button" className={speed === value ? "is-active" : ""} aria-pressed={speed === value} onClick={() => update(value)} disabled={disabled}>
+          <button key={value} type="button" aria-pressed={speed === value} onClick={() => update(value)}>
             {value}×
           </button>
         ))}
       </div>
-      <div className="speed-stepper" role="group" aria-label={t("Adjust playback speed")}>
-        <button type="button" onClick={() => update(speed - 0.05)} disabled={disabled} aria-label={t("Decrease speed by 0.05")}>−0.05</button>
-        <button type="button" onClick={() => update(speed + 0.05)} disabled={disabled} aria-label={t("Increase speed by 0.05")}>+0.05</button>
+      <div className="cols" role="group" aria-label={t("Adjust playback speed")}>
+        <button type="button" onClick={() => update(speed - 0.05)} aria-label={t("Decrease speed by 0.05")}>−0.05</button>
+        <button type="button" onClick={() => update(speed + 0.05)} aria-label={t("Increase speed by 0.05")}>+0.05</button>
       </div>
-      <div className="speed-shortcuts" aria-label={t("Keyboard shortcuts")}>
-        <span><kbd>S</kbd><small>−0.25</small></span>
-        <span><kbd>G</kbd><small>1↔1.5×</small></span>
-        <span><kbd>D</kbd><small>+0.25</small></span>
+      <div className="cols keys" role="group" aria-label={t("Keyboard shortcuts")}>
+        <span className="meta"><kbd>S</kbd>−0.25</span>
+        <span className="meta"><kbd>G</kbd>1 ↔ 1.5×</span>
+        <span className="meta"><kbd>D</kbd>+0.25</span>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -169,15 +114,11 @@ function ScreenshotPanel({ onError }: { onError: (message: string) => void }) {
     }
   };
   return (
-    <div className="inline-panel screenshot-actions">
-      <button className="secondary-action" type="button" disabled={busy} onClick={() => run("visible")}>
-        <Camera size={18} /> {t("Visible area")}
-      </button>
-      <button className="secondary-action" type="button" disabled={busy} onClick={() => run("full")}>
-        <ArrowsOutLineVertical size={18} /> {t("Full page")}
-      </button>
-      {busy && <p role="status">{t("Capturing… Keep the page active.")}</p>}
-    </div>
+    <>
+      <Row icon={Camera} disabled={busy} onClick={() => run("visible")}>{t("Visible area")}</Row>
+      <Row icon={ArrowsOutLineVertical} disabled={busy} onClick={() => run("full")}>{t("Full page")}</Row>
+      {busy && <p className="note" role="status">{t("Capturing… Keep the page active.")}</p>}
+    </>
   );
 }
 
@@ -230,31 +171,28 @@ function ColorPanel({ settings, onChange, onError }: {
     try { await saveSettings({ lastColor: color }); }
     catch (error) { onError(errorMessage(error, t("Could not save settings"))); }
   };
-  return <section className="tool-screen-body tool-detail-body color-screen">
-    <div className="color-swatch" style={{ background: settings.lastColor }} aria-hidden="true" />
-    <div className="color-formats" role="group" aria-label={t("Color format")}>
+  return <>
+    <div className="swatch" style={{ background: settings.lastColor }} aria-hidden="true" />
+    <div className="cols" role="group" aria-label={t("Color format")}>
       {(["hex", "rgb", "hsl"] as const).map((format) => <button key={format} type="button" aria-pressed={settings.colorFormat === format} onClick={() => changeFormat(format)} disabled={busy}>{format.toUpperCase()}</button>)}
     </div>
-    <div className="color-readout">
-      <strong>{value}</strong>
-      <button className="color-copy" type="button" onClick={() => copy()} disabled={busy} aria-label={t("Copy value")} title={t("Copy value")}><Copy size={18} aria-hidden="true" /></button>
+    <div className="row">
+      <span className="label">{value}</span>
+      <button className="icon" type="button" onClick={() => copy()} disabled={busy} aria-label={t("Copy value")} title={t("Copy value")}><Copy size={20} aria-hidden="true" /></button>
     </div>
-    <button className="color-pick" type="button" onClick={pick} disabled={busy}><Eyedropper size={18} aria-hidden="true" />{t("Pick a color")}</button>
-    {settings.colorHistory.length > 0 && <div className="color-history" role="group" aria-label={t("Recent colors")}>
-      {settings.colorHistory.map((color) => <button key={color} type="button" aria-label={t("Select {color}", { color })} title={color} aria-pressed={settings.lastColor === color} onClick={() => selectColor(color)} disabled={busy}><i style={{ background: color }} /></button>)}
+    <Row icon={Eyedropper} onClick={pick} disabled={busy}>{t("Pick a color")}</Row>
+    {settings.colorHistory.length > 0 && <div className="cols swatches" role="group" aria-label={t("Recent colors")}>
+      {settings.colorHistory.map((color) => <button key={color} type="button" style={{ "--swatch": color } as CSSProperties} aria-label={t("Select {color}", { color })} title={color} aria-pressed={settings.lastColor === color} onClick={() => selectColor(color)} disabled={busy} />)}
     </div>}
-  </section>;
+  </>;
 }
 
 function PopupApp() {
+  const [detecting, setDetecting] = useState(true);
   const [page, setPage] = useState<PageInfo>({ hostname: t("Current page"), origin: "", url: "", videoCount: 0, playbackRate: 1 });
   const [settings, setSettings] = useState<ExtensionSettings>({ lastColor: "#9974F8", colorHistory: [], colorFormat: "hex" });
   const [activeTool, setActiveTool] = useState<ToolId | null>(null);
   const [error, setError] = useState("");
-  const [speedBusy, setSpeedBusy] = useState(false);
-  const [inspectBusy, setInspectBusy] = useState(false);
-  const [inspectError, setInspectError] = useState("");
-  const inspectInFlight = useRef(false);
   const speedQueue = useRef<number | null>(null);
   const applyingSpeed = useRef(false);
   const mounted = useRef(true);
@@ -281,6 +219,7 @@ function PopupApp() {
     const initialSession = toolSession.current;
     Promise.allSettled([detectPage(), getSettings()]).then(([pageResult, settingsResult]) => {
       if (disposed) return;
+      setDetecting(false);
       if (pageResult.status === "fulfilled" && initialSequence === refreshSequence.current) setPage(pageResult.value);
       if (settingsResult.status === "fulfilled") setSettings(settingsResult.value);
       // Passive page detection can fail on Chrome-owned pages; unavailable tools stay disabled.
@@ -307,7 +246,6 @@ function PopupApp() {
     speedQueue.current = value;
     if (applyingSpeed.current) return;
     applyingSpeed.current = true;
-    setSpeedBusy(true);
     try {
       while (speedQueue.current !== null) {
         const next = speedQueue.current;
@@ -323,7 +261,6 @@ function PopupApp() {
       await refresh().catch(() => {});
     } finally {
       applyingSpeed.current = false;
-      if (mounted.current) setSpeedBusy(false);
     }
   }, [refresh]);
 
@@ -341,50 +278,32 @@ function PopupApp() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeTool, page.playbackRate, page.videoCount, updateSpeed]);
 
-  const runMeasure = async () => {
-    if (inspectInFlight.current) return;
-    inspectInFlight.current = true;
-    const session = toolSession.current;
-    setInspectError("");
-    setInspectBusy(true);
-    try {
-      const result = await startMeasure();
-      if (!result.ok) throw new Error(result.error || t("Could not start Inspect"));
-      if (!result.preview && mounted.current && session === toolSession.current) window.close();
-    } catch (error) {
-      if (mounted.current && session === toolSession.current) setInspectError(errorMessage(error, t("Could not start Inspect")));
-    } finally {
-      inspectInFlight.current = false;
-      if (mounted.current) setInspectBusy(false);
-    }
-  };
-
   const openTool = (tool: ToolId | null) => {
     toolSession.current += 1;
     setError("");
-    setInspectError("");
     setActiveTool(tool);
   };
 
-  return <main className="app-shell popup-shell">
-    {activeTool ? <>
-      <ToolScreenHeader tool={TOOL_DEFINITIONS[activeTool]} onBack={() => openTool(null)} />
-      <ToolError message={error} />
-      {activeTool === "color" && <ColorPanel settings={settings} onChange={(update) => setSettings((current) => ({ ...current, ...update }))} onError={onToolError} />}
-      {activeTool === "screenshot" && <section className="tool-screen-body tool-detail-body screenshot-screen"><ScreenshotPanel onError={onToolError} /></section>}
-      {activeTool === "speed" && <section className="tool-screen-body tool-detail-body speed-screen">{!page.videoCount && <p className="empty-note">{t("No video found on this page.")}</p>}<SpeedControl speed={page.playbackRate} onChange={updateSpeed} disabled={!page.videoCount} />{speedBusy && <p className="speed-state" role="status">{t("Updating playback speed…")}</p>}</section>}
-      {activeTool === "proxy" && <ProxyPanel />}
-    </> : <>
-      <header className="app-header launcher-header"><Brand /></header>
-      <ToolError message={error} />
-      <section className="launcher-list" aria-label={t("Developer tools")}>
-        <LauncherRow icon={Eyedropper} label={t("Color Picker")} onClick={() => openTool("color")} />
-        <LauncherRow icon={Scan} label={t("Screenshot")} onClick={() => openTool("screenshot")} disabled={!isPageToolAvailable("screenshot", page)} />
-        <LauncherRow icon={BracketsCurly} label="CSS" error={inspectError} busy={inspectBusy} meta={inspectBusy ? t("Starting…") : inspectError ? t("Retry") : undefined} onClick={runMeasure} disabled={inspectBusy || !isPageToolAvailable("inspect", page)} />
-        <LauncherRow icon={Gauge} label={t("Video Speed")} meta={isPageToolAvailable("speed", page) ? (page.videoCount ? String(page.playbackRate) + "×" : t("No video")) : t("Unavailable")} metaAccent={Boolean(page.videoCount)} onClick={() => openTool("speed")} disabled={!isPageToolAvailable("speed", page)} />
-        <LauncherRow icon={ArrowsLeftRight} label="Proxy" onClick={() => openTool("proxy")} />
-      </section>
-    </>}
+  const unavailable = (tool: string) => detecting || isPageToolAvailable(tool, page) ? {} : { disabled: true, title: t("Unavailable on this page") };
+  const speedMeta = page.videoCount ? `${page.playbackRate}×` : t("No video");
+
+  return <main className="panel rows">
+    {activeTool ? <header className="row">
+      <button className="icon" type="button" aria-label={t("Back to tools")} title={t("Back to tools")} onClick={() => openTool(null)}><ArrowLeft size={20} aria-hidden="true" /></button>
+      <strong className="label">{TOOL_TITLES[activeTool]}</strong>
+    </header> : <header className="row brand">
+      <span className="icon"><Mark /></span>
+      <strong className="label">temoto</strong>
+    </header>}
+    {error && <p className="note" role="alert">{error}</p>}
+    {activeTool === "color" && <ColorPanel settings={settings} onChange={(update) => setSettings((current) => ({ ...current, ...update }))} onError={onToolError} />}
+    {activeTool === "screenshot" && <ScreenshotPanel onError={onToolError} />}
+    {activeTool === "speed" && (page.videoCount ? <SpeedControl speed={page.playbackRate} onChange={updateSpeed} /> : <p className="note">{t("No video found on this page.")}</p>)}
+    {!activeTool && <section className="rows" aria-label={t("Developer tools")}>
+      <Row icon={Eyedropper} onClick={() => openTool("color")}>{TOOL_TITLES.color}</Row>
+      <Row icon={Scan} onClick={() => openTool("screenshot")} {...unavailable("screenshot")}>{TOOL_TITLES.screenshot}</Row>
+      <Row icon={Gauge} onClick={() => openTool("speed")} {...unavailable("speed")}>{TOOL_TITLES.speed}{isPageToolAvailable("speed", page) && <span className="meta">{speedMeta}</span>}</Row>
+    </section>}
   </main>;
 }
 
@@ -547,17 +466,20 @@ function CaptureApp() {
   };
 
   return (
-    <main className="app-shell capture-shell">
-      <header className="app-header"><Brand descriptor={t("CAPTURE")} /><IconButton label={t("Close")} onClick={close}><X size={22} /></IconButton></header>
-      <section className="capture-content">
-        <div className="capture-toolbar"><span className={dimensions ? "capture-dimensions" : undefined}>{dimensions || t("Capture preview")}</span><div role="group" aria-label={t("Preview zoom")}><button type="button" aria-pressed={zoom === "fit"} onClick={() => setZoom("fit")}>{t("Fit")}</button><button type="button" aria-pressed={zoom === "actual"} onClick={() => setZoom("actual")}>100%</button></div></div>
-        <div className={"capture-stage" + (ready ? " is-ready" : "") + (zoom === "actual" ? " is-actual" : "")}><canvas ref={canvasRef} />{!ready && <p>{status}</p>}</div>
-        <div className="capture-actions">
-          <button type="button" disabled={!ready || busy} onClick={() => exportCapture("copy")}><Copy size={19} />{t("Copy")}</button>
-          <button type="button" disabled={!ready || busy} onClick={() => exportCapture("download")}><DownloadSimple size={19} />{t("Save PNG")}</button>
+    <main className="panel rows capture">
+      <header className="row brand">
+        <span className="icon"><Mark /></span>
+        <strong className="label">temoto<span className="meta">{dimensions}</span></strong>
+        <div className="cols">
+          <button type="button" aria-pressed={zoom === "fit"} onClick={() => setZoom("fit")}>{t("Fit")}</button>
+          <button type="button" aria-pressed={zoom === "actual"} onClick={() => setZoom("actual")}>100%</button>
+          <button type="button" disabled={!ready || busy} onClick={() => exportCapture("copy")}>{t("Copy")}</button>
+          <button type="button" disabled={!ready || busy} onClick={() => exportCapture("download")}>{t("Save PNG")}</button>
         </div>
-        {ready && status && <p className="capture-status" role="alert">{status}</p>}
-      </section>
+        <button className="icon" type="button" aria-label={t("Close")} title={t("Close")} onClick={close}><X size={20} aria-hidden="true" /></button>
+      </header>
+      {status && <p className="note" role={ready ? "alert" : "status"}>{status}</p>}
+      <div className="stage"><canvas ref={canvasRef} hidden={!ready} style={{ maxWidth: zoom === "fit" ? "100%" : "none" }} /></div>
     </main>
   );
 }

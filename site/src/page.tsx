@@ -9,10 +9,8 @@ export default function Home({ brandMarkUrl }: { brandMarkUrl: string }) {
     <main>
       <h1>temoto</h1>
       <p className="tagline">Less friction. More doing.</p>
-      <figure className="product" aria-label="Five tools, close at hand">
-        <div className="launcher">
-          <LauncherPreview brandMarkUrl={brandMarkUrl} />
-        </div>
+      <figure className="product" aria-label="Three tools, close at hand">
+        <LauncherPreview brandMarkUrl={brandMarkUrl} />
         <figcaption id="demo-note">Click a tool to try the interactive demo.</figcaption>
       </figure>
       <nav className="links" aria-label="Links">

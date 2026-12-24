@@ -167,7 +167,6 @@
       boxSizing: "border-box",
       minWidth: "30px",
       padding: "2px 5px",
-      borderRadius: "4px",
       font: `600 12px/1.2 "${badgeFontFamily}", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`,
       fontVariantNumeric: "tabular-nums",
       letterSpacing: "-.01em",

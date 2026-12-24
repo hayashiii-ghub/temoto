@@ -5,8 +5,7 @@ import { renderToString } from "react-dom/server";
 import Home from "./page";
 
 const siteURL = "https://temoto.shigoto.dev";
-const description =
-  "Color Picker, Screenshot, CSS, Video Speed, and simple Proxy switching in one Chrome extension.";
+const description = "Color Picker, Screenshot and Video Speed in one Chrome extension.";
 function assetURL(publicDirectory: string, filename: string): string {
   const hash = createHash("sha256")
     .update(readFileSync(join(publicDirectory, filename)))

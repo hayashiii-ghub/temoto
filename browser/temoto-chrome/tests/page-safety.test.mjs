@@ -7,7 +7,7 @@ test("page-dependent tools are unavailable until an HTTP(S) page is detected", (
   const supportedPage = { origin: "https://example.com" };
 
   assert.equal(isPageToolAvailable("color", unavailablePage), true);
-  for (const tool of ["screenshot", "speed", "inspect"]) {
+  for (const tool of ["screenshot", "speed"]) {
     assert.equal(isPageToolAvailable(tool, unavailablePage), false);
     assert.equal(isPageToolAvailable(tool, supportedPage), true);
   }

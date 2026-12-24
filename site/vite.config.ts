@@ -28,7 +28,8 @@ const renderSite = (): Plugin => {
 export default defineConfig({
   // テストはビルド結果と元のファイルを確かめるだけなので、Worker を起動しない。
   plugins: process.env.VITEST ? [] : [renderSite(), cloudflare()],
-  server: { host: "0.0.0.0", port: 8794 },
+  // デモは browser/ にある拡張のスタイルと計算をそのまま使うので、開発サーバーに site/ の外も読ませる。
+  server: { host: "0.0.0.0", port: 8794, fs: { allow: [".."] } },
   // public/ は配るファイルそのもの（第三者ライセンスの文面を含む）なので整形しない。
   fmt: { ignorePatterns: ["public/**"] },
   lint: { options: { typeAware: true, typeCheck: true } },

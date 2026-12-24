@@ -4,6 +4,10 @@ On **2026-10-28**, the developer dashboard package details showed published vers
 
 Version **1.2.5** was submitted for review on **2026-10-29** at approximately **19:00 JST** with the current app logo and Chrome icon colors. Its checked ZIP and refreshed English graphics were uploaded and saved. The submission receipt and version **1.2.5 Awaiting review** status were verified, and automatic publication after approval was enabled. The developer dashboard showed 1.2.5 as published on **2026-10-30**.
 
+Version **1.2.6** is live. On **2026-12-24** the public listing showed version **1.2.6**, updated **November 30, 2026**, with the five current screenshots and the small promo tile.
+
+The copy below is for the next version, which has three tools and has **not been submitted**. The copy that is live with 1.2.6 is [this file at `ec9920a`](https://github.com/hayashiii-ghub/temoto/blob/ec9920a32af3244b419d8dfa5aa80bad4fb99d6c/browser/temoto-chrome/store/listing.md).
+
 This is the authoritative listing, permission, privacy-disclosure, and reviewer copy. The [historical Store notes](https://github.com/hayashiii-ghub/temoto/blob/92f621abd979fdfe2dcfaef3ecf5bbd602522be6/browser/temoto-chrome/CHROMEWEBSTORE.md) and [2026-09-13 handoff](https://github.com/hayashiii-ghub/temoto/blob/92f621abd979fdfe2dcfaef3ecf5bbd602522be6/browser/STORE-HANDOFF-2026-09-13.md) describe earlier source states.
 
 ## Product details
@@ -24,47 +28,39 @@ Choose the closest current dashboard category for developer productivity/tools w
 
 **Summary (English)**
 
-Color Picker, screenshots, CSS, video speed and proxy switching.
+Color Picker, screenshots and video speed.
 
 **Detailed description (English)**
 
-Five tools, close at hand. Automatically follows your browser’s light or dark appearance.
+Three tools, close at hand. Automatically follows your browser’s light or dark appearance.
 
 • Color Picker — Pick a color and copy HEX, RGB or HSL.
 • Screenshot — Capture the visible area or full page. Copy or save a PNG.
-• CSS — Inspect an element and copy its computed styles.
 • Video Speed — Adjust playback speed with popup controls or G / D / S shortcuts.
-• Proxy — Switch saved Fixed or PAC URL profiles using your own proxy server.
 
-No account, ads or analytics. Page content, screenshots and settings are not sent to the developer. Proxy affects regular Chrome windows and routes traffic through your chosen server.
+No account, ads or analytics. Page content, screenshots and settings are not sent to the developer.
 
 Support: https://github.com/hayashiii-ghub/temoto/issues
 
 **Summary (Japanese)**
 
-色の取得、スクリーンショット、CSS確認、動画速度、シンプルなProxy切替を、ひとつのコンパクトなChromeツールに。
+色の取得、スクリーンショット、動画速度を、ひとつのコンパクトなChromeツールに。
 
 **Detailed description (Japanese)**
 
-5つの道具を、手元に。
+3つの道具を、手元に。
 
-temotoは、Color Picker、Screenshot、CSS、Video Speed、Proxyをひとつのポップアップにまとめた拡張機能です。操作画面は英語です。
+temotoは、Color Picker、Screenshot、Video Speedをひとつのポップアップにまとめた拡張機能です。操作画面は英語です。
 
 Color Picker：画面上の色を取得し、HEX・RGB・HSLでコピーできます。取得した直近8色をローカルに保存し、あとから選び直せます。
 
 Screenshot：表示範囲またはページ全体を撮影できます。Fitまたは100%表示で確認し、画像のコピーやPNG保存ができます。撮影前の準備は自動で行われ、設定は不要です。
 
-CSS：ページ上の要素を選び、寸法、余白、文字、色、境界線を確認できます。項目ごとのCSS宣言や、要素を特定するセレクターを別々にコピーできます。表示するのは選択要素の計算済みスタイルで、ページの元のスタイルシートではありません。
-
 Video Speed：ポップアップから0.25〜5倍速で操作できます。Gキーで1倍／1.5倍を切り替え、Dキーで0.25倍上げ、Sキーで0.25倍下げられます。動画が切り替わっても、その動画自身の再生速度を保ちます。ポップアップと動画上の小さな表示は実際の速度に追従し、ページ側が操作範囲外の速度に設定した場合も、その値を表示します。
 
-Proxy：HTTP・HTTPS・SOCKS4・SOCKS5のいずれか1つの接続先を持つFixedプロファイル、またはPAC URLに名前を付けて保存できます。追加、編集、削除ができ、保存済みプロファイルをクリックすると適用されます。新規追加や使用していないプロファイルの保存だけでは、接続は変わりません。使用中のプロファイルはSave & reapplyで保存すると、変更がすぐに再適用されます。Offはtemotoの上書きを解除し、Chromeの元の設定が使える状態に戻します。Proxyの設定は通常のChromeウィンドウ全体に適用されます。シークレットモードの設定、独自の認証処理、接続診断、ドメイン別ルール、インポート／エクスポートは提供しません。ProxyサーバーやPAC URLはご自身で用意してください。
+Chromeのツールバーからtemotoを開き、使いたい道具を選びます。Backで3つの道具の一覧に戻れます。色の取得と撮影は、選択したときに動作します。動画のショートカットは、対応ページでポップアップを開かずに使えます。
 
-旧temoto Proxyから移行する場合は、先に旧拡張機能でOffを選び、必要なFixed接続先やPAC URLをtemotoで作り直してください。自動移行や自動適用は行いません。旧プロファイルと認証情報は、旧拡張機能に残ります。
-
-Chromeのツールバーからtemotoを開き、使いたい道具を選びます。Backで5つの道具の一覧に戻れます。色の取得、撮影、CSS確認は、選択したときに動作します。動画のショートカットは、対応ページでポップアップを開かずに使えます。
-
-temotoは各ツールをローカルで処理し、ページの内容、スクリーンショット、設定を開発者へ送信しません。Proxyを選ぶとChromeの通信は指定したサーバーを経由し、選択したPAC URLは必要に応じてChromeが取得します。アカウント、アクセス解析、広告はありません。HTTP(S)ページへの継続的なアクセスは、ローカルの動画速度操作と、明示的に有効化されたページの限定的な動画連携に使います。この連携で行えるのは、要求元タブでの拡張機能の有無の確認と動画速度の操作だけです。
+temotoは各ツールをローカルで処理し、ページの内容、スクリーンショット、設定を開発者へ送信しません。アカウント、アクセス解析、広告はありません。HTTP(S)ページへの継続的なアクセスは、ローカルの動画速度操作と、明示的に有効化されたページの限定的な動画連携に使います。この連携で行えるのは、要求元タブでの拡張機能の有無の確認と動画速度の操作だけです。
 
 サポート・ソースコード：https://github.com/hayashiii-ghub/temoto
 
@@ -72,25 +68,23 @@ temotoは各ツールをローカルで処理し、ページの内容、スク�
 
 **Single purpose description**
 
-Provide a compact local browser-work toolkit for web developers: inspect colors and CSS, capture the page, control video playback, and switch saved Chrome proxy routes.
+Provide a compact local browser-work toolkit for web developers: pick colors, capture the page, and control video playback.
 
 **Permission justifications**
 
 - `activeTab`: Grants temporary access to the current tab when the user opens temoto through Chrome, supporting requested page tools.
-- `scripting`: Reads current-page/video state, applies user-requested video speeds, prepares captures and inspects the selected element's CSS.
+- `scripting`: Reads current-page/video state, applies user-requested video speeds and prepares captures.
 - Website access on HTTP(S) pages: Loads local Video Speed shortcuts and badges in page frames. The packaged badge font is available to HTTP(S) pages; it does not request a remote font service. The handler ignores editable fields and modifier-key combinations and does not record keystrokes or transmit page content. Explicitly opted-in top-level pages may also use the limited availability/video-speed bridge.
-- `storage`: Saves the last picked color, up to eight recent colors, preferred color format, proxy profiles, and selected proxy state locally. Temporary capture coordination metadata and password-free Proxy editor drafts use browser-session storage. Save, Cancel, or Delete clears the draft; reopening it does not apply a proxy.
-- `proxy`: Reads, applies, verifies, and clears user-selected Fixed or PAC URL configurations for regular Chrome windows. This required permission affects browser-wide routing, rather than only the current tab. Integrated Proxy does not add host permissions, `webRequest`, or `webRequestAuthProvider`; HTTP(S) page access remains for Video Speed.
-- `clipboardWrite`: Copies user-selected color values, screenshots, CSS declarations, or selectors.
+- `storage`: Saves the last picked color, up to eight recent colors, and preferred color format locally. Temporary capture coordination metadata uses browser-session storage.
+- `clipboardWrite`: Copies user-selected color values and screenshots.
 
 **Data-use disclosure guidance**
 
-- Disclose local website-content handling because screenshot pixels and selected element details are processed.
+- Disclose local website-content handling because screenshot pixels are processed.
 - Disclose current-page information because URL, origin, hostname, title, and video state are read for the tools; no browsing-history log is retained.
 - Disclose local picked-color history and preferences. Playback rates are observed in memory rather than carried into later videos.
 - Screenshots are kept by capture ID in local IndexedDB for preview reload. The preview's Close action deletes that capture; otherwise it expires after one hour. Expired records are removed on the next capture save or load.
-- Disclose locally saved proxy names, single endpoints or PAC URLs, and selected state. Integrated Proxy stores no authentication usernames or passwords and does not read or modify the legacy extension's storage.
-- State that data is not uploaded to the developer or used for advertising, analytics, or unrelated purposes. User-selected proxies handle routed traffic and Chrome fetches configured PAC URLs. The opted-in video bridge returns only its limited results to the requesting page.
+- State that data is not uploaded to the developer or used for advertising, analytics, or unrelated purposes. The opted-in video bridge returns only its limited results to the requesting page.
 - Complete each dashboard disclosure and Limited Use certification truthfully for the final release package.
 
 **Privacy policy URL (updated public content verified)**
@@ -99,40 +93,38 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
-On 2026-11-30 the screenshots were redrawn locally as five images, one per tool, each pairing a short headline from the listing's feature list with that tool's website demo captured at 2× in light mode (demo-only notes hidden). The promo tile shows the mark, the name and the five tool icons (34 px). All are sRGB JPEGs without alpha. With the owner's approval they replaced the previous screenshot and promo in the dashboard draft (both previous files remain in git history), and the image-only update for 1.2.6 was submitted for review on 2026-11-30 with automatic publication after approval left on. The dashboard then showed **Awaiting review**; the review outcome and public appearance are unverified.
+On 2026-11-30 the screenshots were redrawn locally as five images, one per tool, each pairing a short headline from the listing's feature list with that tool's website demo captured at 2× in light mode (demo-only notes hidden). The promo tile shows the mark, the name and the five tool icons (34 px). All are sRGB JPEGs without alpha. With the owner's approval they replaced the previous screenshot and promo in the dashboard draft (both previous files remain in git history), and the image-only update for 1.2.6 was submitted for review on 2026-11-30 with automatic publication after approval left on. The dashboard then showed **Awaiting review**. On 2026-12-24 the public listing showed all five screenshots and the promo tile, and they matched the files in `store/assets/`, so the update is live.
 
 The 1.2.3 launcher keeps hover highlights evenly inset and row dividers visible. Its English launcher screenshot and small promo tile were refreshed locally on 2026-10-28 with the T-panel mark and current light UI. Both exports are sRGB JPEGs without alpha; their dimensions and rendered contents were checked. The existing launcher screenshot and promo tile were retained for 1.2.4; its 128px Store icon was replaced with the fringe-free panel render and saved before submission.
 
 The 1.2.5 graphics use the current 128px icon and freshly captured English screenshot and promo tile. The text, layout and five-tool launcher are preserved; the app logo and icon outline colors reflect the current build. Both JPEGs use sRGB and have no alpha. All three assets were uploaded and saved in the existing Store item on 2026-10-29. The old common screenshot was removed, leaving exactly one current English screenshot.
 
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG).
-- Screenshots, one per tool (1280 × 800 JPEG): `store/assets/screenshot-1-color-picker-1280x800.jpg`, `screenshot-2-screenshot-1280x800.jpg`, `screenshot-3-css-1280x800.jpg`, `screenshot-4-video-speed-1280x800.jpg`, `screenshot-5-proxy-1280x800.jpg`.
+- Screenshots live with 1.2.6, one per tool (1280 × 800 JPEG): `store/assets/screenshot-1-color-picker-1280x800.jpg`, `screenshot-2-screenshot-1280x800.jpg`, `screenshot-3-css-1280x800.jpg`, `screenshot-4-video-speed-1280x800.jpg`, `screenshot-5-proxy-1280x800.jpg`.
 - Small promo tile: `store/assets/promo-small-440x280.jpg` (440 × 280 JPEG).
 - Optional marquee promo tile: 1400 × 560 PNG or JPEG.
 
-The site showcase is a current 360 × 326 PNG; the OG and X metadata share the refreshed 1200 × 630 PNG. The Japanese launcher and legacy standalone Proxy images remain historical material.
+The site showcase is a 362 × 181 PNG of the three-tool launcher; the OG and X metadata share the refreshed 1200 × 630 PNG. The Japanese launcher and legacy standalone Proxy images remain historical material.
 
 On 2026-10-14, old common Store screenshots were removed, leaving one latest English image. The canonical 128 × 128 PNG icon was uploaded again and saved. The existing small promo tile visually matched the current asset and was retained. A Japanese screenshot had been saved before upload, but it is not displayed by the English-only 1.2.0 draft and remains local reference material.
 
 ## Reviewer test instructions
 
-No temoto account is required. The four page tools need no credentials. Use a disposable proxy/PAC supplied by the reviewer to test routing; the extension supplies no proxy service and stores no custom authentication credentials.
+No account or credentials are required.
 
-**Dashboard additional instructions (453 characters; 500-character limit)**
+**Dashboard additional instructions (174 characters; 500-character limit)**
 
-The following shortened instructions have been saved in the dashboard:
+Save these shortened instructions in the dashboard with the next version:
 
-No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Visible area/Full page, reload preview, Copy/Save PNG; select CSS and press Esc to exit; use Video Speed and G/D/S on HTML5 video. Proxy: add a disposable Fixed endpoint or PAC URL. Saving does not activate it; click its row to apply, edit with Save & reapply, then Off. Use your own test proxy; none is supplied. Proxy affects regular windows only and stores no credentials.
+No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Visible area/Full page, reload preview, Copy/Save PNG; use Video Speed and G/D/S on HTML5 video.
 
 **Full reviewer test steps**
 
-1. Open an HTTP(S) page and click the temoto toolbar icon. Confirm the launcher has exactly Color Picker, Screenshot, CSS, Video Speed, and Proxy. Its controls and page overlays remain English when Chrome or the page uses another language. Change the light/dark preference and verify that the popup, capture preview, CSS inspector and video badges follow it. Check the fixed dark-outline icon with a white panel and transparent corners against standard light and dark toolbars; its appearance can vary with custom Chrome themes.
+1. Open an HTTP(S) page and click the temoto toolbar icon. Confirm the launcher has exactly Color Picker, Screenshot, and Video Speed. Its controls and page overlays remain English when Chrome or the page uses another language. Change the light/dark preference and verify that the popup, capture preview and video badges follow it. Check the fixed dark-outline icon with a white panel and transparent corners against standard light and dark toolbars; its appearance can vary with custom Chrome themes.
 2. Pick a color with Chrome's native eyedropper. Confirm HEX/RGB/HSL copy, revisit the tool, and check that only actual picks enter the latest-eight history. Selecting a history color must not create a duplicate.
 3. Capture the visible area and the full page. Confirm that these are the only two capture actions, with no Capture options section. Confirm separate capture previews, image dimensions, Fit/100% zoom, Copy, and Save PNG. Reload a preview within an hour to confirm it retains its own capture; its Close action deletes that capture.
-4. Start CSS inspection, select an element, inspect size, margin/padding, font, colors, and borders, then copy one group or all groups. Copy the unique selector separately. Esc exits; selected-element data is not saved as a page log.
-5. On a page with HTML5 video, use the popup and G/D/S shortcuts. Confirm commands stay within 0.25–5× and controls/badges follow actual page rate changes. Changing or inserting a video must keep its own rate; external rates outside the control range must be displayed accurately. Editable fields and modifier combinations must keep normal typing behavior. A page without video shows No video.
-6. Open Proxy, save a named Fixed endpoint or PAC URL, and confirm that saving does not activate it. Click a saved profile to activate it for regular Chrome windows, edit inactive profiles without changing the connection, verify active edits use Save & reapply, delete profiles, and select Off to clear temoto's override. Verify incognito is unchanged and an underlying Chrome/system setting can take effect after Off. Confirm policy/extension conflicts and failures are shown honestly. Do not configure real production traffic for this check.
-7. Optional video bridge check: use the opted-in fixture to check extension availability and set video speed in the requesting tab. Confirm that it exposes no screenshots, picked colors, preferences, or other-tab controls.
+4. On a page with HTML5 video, use the popup and G/D/S shortcuts. Confirm commands stay within 0.25–5× and controls/badges follow actual page rate changes. Changing or inserting a video must keep its own rate; external rates outside the control range must be displayed accurately. Editable fields and modifier combinations must keep normal typing behavior. A page without video shows No video.
+5. Optional video bridge check: use the opted-in fixture to check extension availability and set video speed in the requesting tab. Confirm that it exposes no screenshots, picked colors, preferences, or other-tab controls.
 
 ## 1.2.0 submission record
 
@@ -184,4 +176,12 @@ The toolbar icon uses less padding so it appears larger, with size-specific rend
 
 - 2026-10-30: verified `npm test` (150 passed), `npm run package` and `npm run test:sites` (4 passed) under Node 22.23.4. Store ZIP SHA-256: `04c9173c2238fa7bd6247720153bf6f8e22f79ee0d88d7983c37465529e5efc3`.
 - Submitted version **1.2.6** for review and confirmed the submission receipt. The initial submission had automatic publication off. Version **1.2.5** was published when the submission was made.
-- 2026-10-30: canceled the initial review and resubmitted version **1.2.6** with automatic publication after approval enabled. The submission receipt and Awaiting review status were confirmed. Public availability remains unverified.
+- 2026-10-30: canceled the initial review and resubmitted version **1.2.6** with automatic publication after approval enabled. The submission receipt and Awaiting review status were confirmed. Public availability had not yet been verified at that point.
+- 2026-11-30: submitted an image-only update; see [Graphic assets](#graphic-assets).
+- 2026-12-24: the public listing showed version **1.2.6** (187KiB, English, updated November 30, 2026) with the new images.
+
+## Next version (not submitted)
+
+- 2026-12-24: removed CSS and Proxy with its `proxy` permission, leaving Color Picker, Screenshot and Video Speed. The popup, capture preview and website demos now share one ruled layout.
+- A proxy left on in 1.2.6 stays on after the update, and the new version cannot clear it. Select Off in 1.2.6 first, or remove temoto from Chrome.
+- Before submission: choose the version number, run `bun run package`, regenerate the Store images (three screenshots and the promo tile), and replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.

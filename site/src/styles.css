@@ -1,40 +1,11 @@
+@import "../../browser/shared/temoto-panel.css";
+
 @font-face {
   font-family: "Geist";
   src: url("/brand/Geist-Variable.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-}
-:root {
-  color-scheme: light dark;
-  --page: #fff;
-  --surface: #fff;
-  --foreground: #202124;
-  --muted: #5f6368;
-  --line: #dadce0;
-  --soft-surface: #f1f3f4;
-  --hover-surface: #f1f3f4;
-  --accent: #5f6368;
-  --accent-text: #3c4043;
-  --icon-filter: brightness(0) saturate(100%) opacity(0.8);
-  --button: #202124;
-  --button-text: #fff;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #202124;
-    --surface: #202124;
-    --foreground: #e8eaed;
-    --muted: #9aa0a6;
-    --line: #3c4043;
-    --soft-surface: #292a2d;
-    --hover-surface: #303134;
-    --accent: #bdc1c6;
-    --accent-text: #e8eaed;
-    --icon-filter: none;
-    --button: #e8eaed;
-    --button-text: #202124;
-  }
 }
 *,
 *::before,
@@ -47,30 +18,16 @@ html {
 }
 body {
   margin: 0;
-  background: var(--page);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-button,
-input,
-select {
-  font: inherit;
-  color: inherit;
-}
-button {
-  cursor: pointer;
-}
-button:disabled {
-  cursor: default;
-}
 img,
-svg,
-canvas {
+svg {
   display: block;
 }
 img {
-  max-width: 100%;
   height: auto;
 }
 [hidden] {
@@ -81,8 +38,6 @@ a {
   text-decoration: none;
 }
 h1,
-h2,
-h3,
 p,
 figure {
   margin: 0;
@@ -116,7 +71,34 @@ h1 {
   margin-top: 48px;
 }
 .launcher {
-  width: min(360px, 100%);
+  width: min(362px, 100%);
+  border: 1px solid var(--line);
+  outline: 0;
+}
+.launcher ul {
+  list-style: none;
+}
+.launcher .stage {
+  max-height: 213px;
+  padding: 12px;
+}
+.sample-video .label > span {
+  position: relative;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  animation: play 4s linear infinite alternate;
+}
+@keyframes play {
+  to {
+    left: calc(100% - 12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sample-video .label > span {
+    animation: none;
+  }
 }
 figcaption {
   margin-top: 16px;
@@ -134,7 +116,7 @@ figcaption {
   text-underline-offset: 4px;
 }
 .links a:hover {
-  color: var(--foreground);
+  color: var(--ink);
 }
 @media (max-width: 640px) {
   main {

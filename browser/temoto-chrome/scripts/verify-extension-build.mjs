@@ -10,12 +10,9 @@ const required = [
   "dist/client/capture-store.js",
   "dist/client/capture-lock.js",
   "dist/client/capture-utils.js",
-  "dist/client/proxy-core.js",
-  "dist/client/proxy-runtime.js",
   "dist/client/content/video-speed.js",
   "dist/client/content/webmcp.js",
   "dist/client/content/webmcp-provider.js",
-  "dist/client/content/measure.js",
   "dist/client/icons/icon-16.png",
   "dist/client/icons/icon-32.png",
   "dist/client/icons/icon-48.png",
@@ -45,11 +42,9 @@ if (
   || manifest.permissions?.includes("sidePanel")
   || manifest.side_panel
   || manifest.optional_permissions?.includes("browsingData")
-  || !manifest.permissions?.includes("proxy")
   || manifest.permissions?.includes("offscreen")
   || manifest.optional_permissions?.includes("offscreen")
-  || manifest.optional_permissions?.includes("proxy")
-  || manifest.permissions?.some((permission) => ["webRequest", "webRequestAuthProvider", "tabs"].includes(permission))
+  || manifest.permissions?.some((permission) => ["proxy", "webRequest", "webRequestAuthProvider", "tabs"].includes(permission))
   || !videoSpeedScript?.all_frames
   || !videoSpeedScript.matches?.includes("http://*/*")
   || !videoSpeedScript.matches?.includes("https://*/*")

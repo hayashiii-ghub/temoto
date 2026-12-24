@@ -48,7 +48,7 @@ test("renders the selected English landing-page message without JavaScript", asy
   assert.doesNotMatch(text, /[\u3040-\u30ff\u3400-\u9fff]/);
   assert.doesNotMatch(
     text,
-    /Switch Origin|Site Reset|selected.region capture|authenticated proxy profiles|domain routing|connection diagnostics|built.in VPN|temoto for macOS|ShelfDrop/i,
+    /Switch Origin|Site Reset|selected.region capture|authenticated proxy profiles|domain routing|connection diagnostics|built.in VPN|temoto for macOS|ShelfDrop|\bCSS\b|\bProxy\b/i,
   );
 });
 
@@ -146,16 +146,16 @@ test("ships browser bundles and font assets without a server runtime", () => {
   assert.doesNotMatch(html, /_vinext|_next|chatgpt\.site|server\/index/);
 });
 
-test("renders the five launcher tools and sample playback rate without JavaScript", async () => {
+test("renders the three launcher tools and sample playback rate without JavaScript", async () => {
   const html = render();
-  const tools = ["Color Picker", "Screenshot", "CSS", "Video Speed", "Proxy"];
+  const tools = ["Color Picker", "Screenshot", "Video Speed"];
   const lists = [...html.matchAll(/<(ul|ol)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((match) => match[2]);
   const launcher = lists.find((list) => tools.every((tool) => textContent(list).includes(tool)));
-  assert.ok(launcher, "the launcher must expose all five tool names in server HTML");
+  assert.ok(launcher, "the launcher must expose all three tool names in server HTML");
   const rows = [...launcher.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((match) =>
     textContent(match[1]),
   );
-  assert.equal(rows.length, 5);
+  assert.equal(rows.length, 3);
   for (const tool of tools)
     assert.ok(
       rows.some((row) => row.includes(tool)),
@@ -171,6 +171,10 @@ test("keeps rendered assets, font licenses and OG source dependencies available"
     const source = attribute(match[0], "src");
     if (source.startsWith("/"))
       dependencies.add(new URL(`../public${source}`, import.meta.url).href);
+  }
+  const icons = readFileSync(new URL("../public/tools/icons.svg", import.meta.url), "utf8");
+  for (const [, name] of html.matchAll(/href="\/tools\/icons\.svg#([\w-]+)"/g)) {
+    assert.ok(icons.includes(`id="${name}"`), `${name} must be in the icon file`);
   }
   const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
   for (const match of css.matchAll(/url\("(\/[^"\n]+)"\)/g)) {
