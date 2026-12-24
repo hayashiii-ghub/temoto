@@ -39,7 +39,7 @@ function renderDocument(publicDirectory: string, scripts: string[], styles: stri
 <meta property="og:image" content="${imageURL}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="temoto">
+<meta property="og:image:alt" content="temoto's tool list: Color Picker, Screenshot, Video Speed">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="temoto">
 <meta name="twitter:description" content="${description}">
