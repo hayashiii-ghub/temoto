@@ -73,15 +73,6 @@ test("keeps public metadata, one Store action and the resource links", async () 
     .slice(0, 12);
   const markURL = `/temoto-mark.svg?v=${markHash}`;
   assert.ok(html.includes(`rel="icon" href="${markURL}" type="image/svg+xml" sizes="any"`));
-  assert.ok(
-    html.includes(`data-brand-mark-url="${markURL}"`),
-    "hydration must reuse the server-rendered icon URL",
-  );
-  const brandImages = [...html.matchAll(/<img\b[^>]*>/g)].filter((match) =>
-    attribute(match[0], "src").startsWith("/temoto-mark.svg"),
-  );
-  assert.equal(brandImages.length, 1);
-  for (const [tag] of brandImages) assert.equal(attribute(tag, "src"), markURL);
   const faviconHash = createHash("sha256")
     .update(readFileSync(new URL("../public/favicon-32.png", import.meta.url)))
     .digest("hex")
@@ -182,7 +173,7 @@ test("keeps rendered assets, font licenses and OG source dependencies available"
   }
   const ogSource = new URL("../scripts/og.html", import.meta.url);
   const og = readFileSync(ogSource, "utf8");
-  for (const match of og.matchAll(/(?:src="|url\(")(\.\.\/public\/[^"\n]+)"/g)) {
+  for (const match of og.matchAll(/(?:src="|href="|url\(")(\.\.\/public\/[^"#\n]+)/g)) {
     dependencies.add(new URL(match[1], ogSource).href);
   }
   assert.ok(dependencies.size > 0, "the page and OG source must declare local assets");

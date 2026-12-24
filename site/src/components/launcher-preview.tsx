@@ -8,7 +8,7 @@ const tools = [
   { label: "Video Speed", icon: "gauge" },
 ] as const;
 
-export function LauncherPreview({ brandMarkUrl }: { brandMarkUrl: string }) {
+export function LauncherPreview() {
   const [active, setActive] = useState<number | null>(null);
   const [speed, setSpeed] = useState(1.5);
   const launcherButtons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -37,7 +37,7 @@ export function LauncherPreview({ brandMarkUrl }: { brandMarkUrl: string }) {
       {active === null ? (
         <p className="row brand">
           <span className="icon">
-            <img src={brandMarkUrl} alt="" width={20} height={20} />
+            <Icon name="mark" />
           </span>
           <strong className="label">temoto</strong>
         </p>

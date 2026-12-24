@@ -27,13 +27,9 @@ function fixture(t) {
     "dist/client/fonts/LICENSE-Geist.txt": "Fixture font license must remain bundled.\n",
     "dist/client/fonts/README.md": "Source notes are not a runtime asset.\n",
   };
-  for (const size of [16, 32, 48, 128]) {
+  for (const size of [16, 24, 32, 48, 128]) {
     files[`dist/client/icons/icon-${size}.png`] = Buffer.from(`stale built icon ${size}`);
     files[`public/icons/icon-${size}.png`] = Buffer.from(`canonical source icon ${size}`);
-  }
-  for (const size of [16, 24, 32, 48]) {
-    files[`dist/client/icons/toolbar-${size}.png`] = Buffer.from(`stale toolbar icon ${size}`);
-    files[`public/icons/toolbar-${size}.png`] = Buffer.from(`canonical toolbar icon ${size}`);
   }
   for (const [name, content] of Object.entries(files)) {
     const path = join(root, name);
@@ -124,12 +120,8 @@ test("publishes a valid keyless archive with canonical icons without modifying s
   for (const name of ["fonts/geist-latin-wght-normal.woff2", "fonts/LICENSE-Geist.txt"]) {
     assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "dist/client", name)));
   }
-  for (const size of [16, 32, 48, 128]) {
+  for (const size of [16, 24, 32, 48, 128]) {
     const name = `icons/icon-${size}.png`;
-    assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "public", name)));
-  }
-  for (const size of [16, 24, 32, 48]) {
-    const name = `icons/toolbar-${size}.png`;
     assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "public", name)));
   }
   assert.ok(!entries.some((name) => /^(?:toolbar-theme\.(?:html|js)|icons\/toolbar-light-\d+\.png)$/.test(name)));

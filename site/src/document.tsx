@@ -47,7 +47,7 @@ function renderDocument(publicDirectory: string, scripts: string[], styles: stri
 ${styles.map((url) => `<link rel="stylesheet" href="${url}">`).join("\n")}
 </head>
 <body>
-<div id="app" data-brand-mark-url="${markURL}">${renderToString(<Home brandMarkUrl={markURL} />)}</div>
+<div id="app">${renderToString(<Home />)}</div>
 ${scripts.map((url) => `<script type="module" src="${url}"></script>`).join("\n")}
 </body>
 </html>

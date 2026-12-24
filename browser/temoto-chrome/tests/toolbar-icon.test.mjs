@@ -58,10 +58,10 @@ test("the toolbar icon ends on the latest appearance and returns to it when Chro
   listeners.changed({ darkToolbar: {} });
   listeners.changed({ lastColor: {} });
   await wait(60);
-  assert.deepEqual(icons, ["icons/toolbar-dark-32.png", "icons/toolbar-32.png"]);
+  assert.deepEqual(icons, ["icons/icon-dark-32.png", "icons/icon-32.png"]);
 
   darkToolbar = true;
   listeners.startup();
   await wait(30);
-  assert.deepEqual(icons.slice(2), ["icons/toolbar-dark-32.png"]);
+  assert.deepEqual(icons.slice(2), ["icons/icon-dark-32.png"]);
 });

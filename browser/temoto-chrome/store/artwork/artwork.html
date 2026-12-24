@@ -21,17 +21,17 @@ const tools = {
   video: { name: "Video Speed", icon: "gauge", h: "Set the pace.", s: "Popup controls or<br>G / D / S shortcuts." },
 };
 const icon = name => `<svg><use href="../../../../site/public/tools/icons.svg#${name}"/></svg>`;
-const mark = "../../../../site/public/temoto-mark.svg";
+const mark = size => `<svg viewBox="2 2 12 12" width="${size}" height="${size}"><use href="../../../../site/public/tools/icons.svg#mark" width="16" height="16"/></svg>`;
 let html;
 if (q.has("promo")) {
   Object.assign(document.body.style, { width: "440px", height: "280px" });
   html = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px">
-    <div class="brand" style="font-size:52px;gap:16px"><img src="${mark}" width="60" height="60" alt="">temoto</div>
+    <div class="brand" style="font-size:52px;gap:20px">${mark(54)}temoto</div>
     <div class="icons">${Object.values(tools).map(t => icon(t.icon)).join("")}</div></div>`;
 } else {
   const tool = tools[q.get("t")];
   Object.assign(document.body.style, { width: "1280px", height: "800px" });
-  html = `<div class="brand" style="position:absolute;left:88px;top:72px;font-size:24px"><img src="${mark}" width="30" height="30" alt="">temoto</div>
+  html = `<div class="brand" style="position:absolute;left:88px;top:72px;font-size:24px">${mark(27)}temoto</div>
   <div style="position:absolute;left:88px;top:50%;transform:translateY(-50%);width:520px">
     <p class="kicker">${icon(tool.icon)}${tool.name}</p>
     <h1 style="font-size:64px;margin-top:22px;white-space:nowrap">${tool.h}</h1>

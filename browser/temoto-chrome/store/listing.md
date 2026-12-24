@@ -182,6 +182,6 @@ The toolbar icon uses less padding so it appears larger, with size-specific rend
 
 ## Next version (not submitted)
 
-- 2026-12-24: removed CSS and Proxy with its `proxy` permission, leaving Color Picker, Screenshot and Video Speed. The popup, capture preview and website demos now share one ruled layout. The toolbar icon now follows the gray, line width and height of Chrome's own toolbar icons and switches with Chrome's light or dark appearance.
+- 2026-12-24: removed CSS and Proxy with its `proxy` permission, leaving Color Picker, Screenshot and Video Speed. The popup, capture preview and website demos now share one ruled layout. The toolbar icon now follows the gray, line width and height of Chrome's own toolbar icons and switches with Chrome's light or dark appearance. The Store icon, the popup and the website use the same line mark.
 - A proxy left on in 1.2.6 stays on after the update, and the new version cannot clear it. Select Off in 1.2.6 first, or remove temoto from Chrome.
-- Before submission: choose the version number, run `bun run package`, regenerate the Store images (three screenshots and the promo tile), and replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.
+- Before submission: choose the version number, run `bun run package`, regenerate the Store images (three screenshots and the promo tile), upload the redrawn 128px Store icon, and replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.

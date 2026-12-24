@@ -15,11 +15,8 @@ const required = [
   "dist/client/content/webmcp.js",
   "dist/client/content/webmcp-provider.js",
   "dist/client/content/appearance.js",
-  "dist/client/icons/icon-16.png",
-  "dist/client/icons/icon-32.png",
-  "dist/client/icons/icon-48.png",
   "dist/client/icons/icon-128.png",
-  ...[16, 24, 32, 48].flatMap((size) => [`dist/client/icons/toolbar-${size}.png`, `dist/client/icons/toolbar-dark-${size}.png`]),
+  ...[16, 24, 32, 48].flatMap((size) => [`dist/client/icons/icon-${size}.png`, `dist/client/icons/icon-dark-${size}.png`]),
   "dist/client/fonts/geist-latin-wght-normal.woff2",
   "dist/client/fonts/LICENSE-Geist.txt",
   "dist/client/_locales/en/messages.json",
@@ -36,7 +33,7 @@ if (
   manifest.manifest_version !== 3
   || Number(manifest.minimum_chrome_version) < 116
   || manifest.action?.default_popup !== "index.html"
-  || [16, 24, 32, 48].some((size) => manifest.action?.default_icon?.[size] !== `icons/toolbar-${size}.png`)
+  || [16, 24, 32, 48].some((size) => manifest.action?.default_icon?.[size] !== `icons/icon-${size}.png`)
   || manifest.default_locale !== "en"
   || !videoBadgeFont?.matches?.includes("http://*/*")
   || !videoBadgeFont?.matches?.includes("https://*/*")

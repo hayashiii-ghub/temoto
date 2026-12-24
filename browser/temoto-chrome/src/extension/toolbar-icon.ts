@@ -5,7 +5,7 @@ function syncToolbarIcon(): void {
   // last and leave an old icon.
   pending = pending.then(async () => {
     const { darkToolbar } = await chrome.storage.local.get("darkToolbar");
-    const icon = darkToolbar ? "toolbar-dark" : "toolbar";
+    const icon = darkToolbar ? "icon-dark" : "icon";
     await chrome.action.setIcon({
       path: Object.fromEntries([16, 24, 32, 48].map((size) => [size, `icons/${icon}-${size}.png`])),
     });

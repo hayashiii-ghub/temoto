@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- 1 unit = 1px on a 2x screen. The gray, line width and top/bottom edges match Chrome's own toolbar icons; 29 wide keeps both panes equal and crisp. -->
-  <g fill="#fff" fill-opacity=".7" stroke="#474747" stroke-width="3"><rect x="2.5" y="3.5" width="26" height="25" rx="1.5"/><path d="M4 11.5h23M15.5 13v14"/></g>
-</svg>

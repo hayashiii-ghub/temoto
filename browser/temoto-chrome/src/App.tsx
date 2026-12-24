@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import {
   ArrowLeft,
@@ -50,14 +50,12 @@ function errorMessage(error: unknown, fallback: string): string {
   return localizeError(error, fallback);
 }
 
+// The mark in the line width and size of the tool icons below it.
 function Mark() {
-  const panelClip = useId();
   return (
-    <svg width="20" height="20" viewBox="0 0 128 128" fill="var(--ink)" stroke="var(--paper)" aria-hidden="true">
-      <defs><clipPath id={panelClip}><rect x="8" y="8" width="112" height="112" rx="20" /></clipPath></defs>
-      <rect x="12" y="12" width="104" height="104" rx="16" stroke="none" />
-      <path d="M8 42H120 M64 42V120" fill="none" strokeWidth="7" clipPath={`url(#${panelClip})`} />
-      <rect x="12" y="12" width="104" height="104" rx="16" fill="none" strokeWidth="8" />
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="11" height="11" rx=".5" />
+      <path d="M3 6.1h10M8 6.6V13" />
     </svg>
   );
 }
