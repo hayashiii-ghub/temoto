@@ -1,5 +1,6 @@
 import { savePendingCapture } from "./capture-store.js";
 import { withCaptureLock } from "./capture-lock.js";
+import { startToolbarIconSync } from "./toolbar-icon.js";
 import {
   CAPTURE_INTERVAL_MS,
   CAPTURE_PRELOAD_SCROLL_INTERVAL_MS,
@@ -516,3 +517,5 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   });
   return true;
 });
+
+startToolbarIconSync();

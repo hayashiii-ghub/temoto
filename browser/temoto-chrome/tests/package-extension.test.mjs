@@ -132,7 +132,7 @@ test("publishes a valid keyless archive with canonical icons without modifying s
     const name = `icons/toolbar-${size}.png`;
     assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "public", name)));
   }
-  assert.ok(!entries.some((name) => /^(?:toolbar-(?:icon|theme)\.(?:html|js)|icons\/toolbar-(?:light|dark)-\d+\.png)$/.test(name)));
+  assert.ok(!entries.some((name) => /^(?:toolbar-theme\.(?:html|js)|icons\/toolbar-light-\d+\.png)$/.test(name)));
   for (const [name, content] of Object.entries(files)) {
     assert.deepEqual(readFileSync(join(root, name)), Buffer.from(content), `${name} was modified`);
   }

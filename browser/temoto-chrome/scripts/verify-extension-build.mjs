@@ -10,14 +10,16 @@ const required = [
   "dist/client/capture-store.js",
   "dist/client/capture-lock.js",
   "dist/client/capture-utils.js",
+  "dist/client/toolbar-icon.js",
   "dist/client/content/video-speed.js",
   "dist/client/content/webmcp.js",
   "dist/client/content/webmcp-provider.js",
+  "dist/client/content/appearance.js",
   "dist/client/icons/icon-16.png",
   "dist/client/icons/icon-32.png",
   "dist/client/icons/icon-48.png",
   "dist/client/icons/icon-128.png",
-  ...[16, 24, 32, 48].map((size) => `dist/client/icons/toolbar-${size}.png`),
+  ...[16, 24, 32, 48].flatMap((size) => [`dist/client/icons/toolbar-${size}.png`, `dist/client/icons/toolbar-dark-${size}.png`]),
   "dist/client/fonts/geist-latin-wght-normal.woff2",
   "dist/client/fonts/LICENSE-Geist.txt",
   "dist/client/_locales/en/messages.json",
@@ -48,7 +50,7 @@ if (
   || !videoSpeedScript?.all_frames
   || !videoSpeedScript.matches?.includes("http://*/*")
   || !videoSpeedScript.matches?.includes("https://*/*")
-  || !webMcpScript
+  || !webMcpScript?.js.includes("content/appearance.js")
   || webMcpScript.all_frames
   || !webMcpScript.matches?.includes("http://*/*")
   || !webMcpScript.matches?.includes("https://*/*")
@@ -69,7 +71,7 @@ if (locales.length !== 1 || locales[0] !== "en") {
 const clientRoot = resolve(root, "dist/client");
 for (const file of await readdir(clientRoot, { recursive: true })) {
   if (file === "content/selection.js") throw new Error("Removed region capture was packaged in the extension build");
-  if (["toolbar-icon.js", "toolbar-theme.html", "toolbar-theme.js"].includes(file) || /^icons\/toolbar-(?:light|dark)-\d+\.png$/.test(file)) {
+  if (["toolbar-theme.html", "toolbar-theme.js"].includes(file) || /^icons\/toolbar-light-\d+\.png$/.test(file)) {
     throw new Error(`Obsolete toolbar theme asset was packaged: ${file}`);
   }
   if (!/\.(?:html|css|js)$/.test(file)) continue;

@@ -37,7 +37,8 @@
         "https://*/*"
       ],
       "js": [
-        "content/webmcp.js"
+        "content/webmcp.js",
+        "content/appearance.js"
       ],
       "run_at": "document_idle"
     },

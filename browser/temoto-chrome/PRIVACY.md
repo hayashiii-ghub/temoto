@@ -14,6 +14,7 @@ Depending on the tool, the extension may process:
 - A color chosen through Chrome's screen eyedropper, its HEX/RGB/HSL representations, and the latest eight picked colors.
 - Pixels from a user-requested visible-area or full-page screenshot.
 - The user's preferred color format.
+- After version 1.2.6, whether Chrome shows web pages in its light or dark appearance.
 - On pages that explicitly opt into the optional video bridge: extension availability/version, a requested video speed, and the local operation's result.
 
 ## How data is used
@@ -23,11 +24,12 @@ Data is used only for the requested tools. temoto does not collect browsing hist
 - Current-page details are read when the popup opens and when video state changes so controls reflect the page's actual state.
 - A local key handler processes `G`, `D`, and `S` on HTTP(S) pages without requiring the popup. It ignores editable fields and modifier-key combinations and does not retain key events. Video badges and popup controls follow each video's actual rate without applying a previously selected rate to later videos.
 - On pages declaring `meta[name="temoto-webmcp"][content="enabled"]`, a local bridge lets the page check extension availability and request video-speed changes in that tab. Browsers supporting WebMCP may expose the same two actions as page tools. The bridge returns only availability/version or the speed-change result to the requesting page; it does not expose other tabs, screenshots, picked colors, or saved preferences.
+- After version 1.2.6, the light or dark appearance selects the matching toolbar icon. It is read from Chrome's own setting, not from page content.
 - Screenshot pixels render the local preview and the user-requested clipboard image or PNG download.
 
 ## Storage and retention
 
-- The last picked color, up to eight unique recent colors, and preferred color format are stored using `chrome.storage.local` until changed, cleared through Chrome, or removed by uninstalling the extension.
+- The last picked color, up to eight unique recent colors, preferred color format, and, after version 1.2.6, the light or dark appearance are stored using `chrome.storage.local` until changed, cleared through Chrome, or removed by uninstalling the extension.
 - Temporary capture coordination metadata is held in `chrome.storage.session` to prevent overlapping captures; it is not retained across browser sessions.
 - Each screenshot has its own capture ID in the extension's local IndexedDB. Loading the preview does not delete it, so that preview can reload. The preview's Close action deletes its capture. A capture expires one hour after creation; expired records are deleted on the next capture save or load. Closing the browser tab directly can leave the record until that expiry cleanup.
 - Current-page details and video state are processed in memory and are not saved as a browsing log. Selected playback rates are not carried into later videos.
@@ -41,9 +43,9 @@ temoto does not upload page content, screenshots, colors, or settings to the dev
 
 - `activeTab`: temporarily access the current tab after the user opens the extension through Chrome.
 - `scripting`: detect/control video and prepare requested captures.
-- `storage`: save picked colors, the recent color history, and preferred color format locally; hold temporary capture coordination metadata in session storage.
+- `storage`: save picked colors, the recent color history, preferred color format, and the light or dark appearance locally; hold temporary capture coordination metadata in session storage.
 - `clipboardWrite`: copy user-selected color values and screenshots.
-- Website access on HTTP(S) pages: load local Video Speed shortcuts and badges in page frames and enable the limited video bridge on explicitly opted-in top-level pages. A bundled font is exposed to these pages only to render the local video badge; no remote font service is used. This access is not used to transmit browsing activity or page content.
+- Website access on HTTP(S) pages: load local Video Speed shortcuts and badges in page frames, enable the limited video bridge on explicitly opted-in top-level pages, and read Chrome's light or dark appearance for the toolbar icon. A bundled font is exposed to these pages only to render the local video badge; no remote font service is used. This access is not used to transmit browsing activity or page content.
 
 Color picking and screenshots remain user initiated. temoto does not request `webRequest`, `webRequestAuthProvider`, or site-data-clearing access.
 
