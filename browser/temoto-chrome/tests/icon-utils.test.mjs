@@ -22,7 +22,7 @@ function decoded(buffer) {
 test("checked-in icons and the website's favicon match the mark", () => {
   const files = [
     ...[16, 24, 32, 48, 128].map((size) => [`../public/icons/icon-${size}.png`, size, "light"]),
-    ...[16, 24, 32, 48].map((size) => [`../public/icons/icon-dark-${size}.png`, size, "dark"]),
+    ...["dark", "neutral"].flatMap((scheme) => [16, 24, 32, 48].map((size) => [`../public/icons/icon-${scheme}-${size}.png`, size, scheme])),
     ["../../../site/public/favicon-32.png", 32, "light"],
   ];
   for (const [file, size, scheme] of files) {
@@ -61,4 +61,10 @@ test("toolbar outlines stay visible on a toolbar of the opposite tone", () => {
     const [darker, lighter] = [drawn(15, 20), drawn(8, 20)].map(luminance).sort((a, b) => a - b);
     assert.ok((lighter + 0.05) / (darker + 0.05) >= 3, scheme);
   }
+  // Before temoto knows the toolbar's tone, the outline alone has to work on both.
+  const { pixels } = renderIcon(32, "neutral");
+  const at = (x, y) => [...pixels.subarray((y * 32 + x) * 4, (y * 32 + x) * 4 + 4)];
+  const outline = luminance(at(15, 20)[0]);
+  assert.deepEqual([at(15, 20)[3], at(8, 20)[3]], [255, 0]);
+  assert.ok((outline + 0.05) / (luminance(0x3c) + 0.05) >= 3 && 1.05 / (outline + 0.05) >= 3);
 });
