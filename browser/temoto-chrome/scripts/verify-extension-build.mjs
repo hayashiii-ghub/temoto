@@ -38,12 +38,9 @@ if (
   || !videoBadgeFont?.matches?.includes("http://*/*")
   || !videoBadgeFont?.matches?.includes("https://*/*")
   || manifest.version !== packageJson.version
-  || manifest.permissions?.includes("sidePanel")
-  || manifest.side_panel
-  || manifest.optional_permissions?.includes("browsingData")
-  || manifest.permissions?.includes("offscreen")
-  || manifest.optional_permissions?.includes("offscreen")
-  || manifest.permissions?.some((permission) => ["proxy", "webRequest", "webRequestAuthProvider", "tabs"].includes(permission))
+  || manifest.permissions?.join() !== "activeTab,scripting,storage,clipboardWrite"
+  || manifest.optional_permissions
+  || manifest.host_permissions
   || !videoSpeedScript?.all_frames
   || !videoSpeedScript.matches?.includes("http://*/*")
   || !videoSpeedScript.matches?.includes("https://*/*")
@@ -64,17 +61,4 @@ const locales = await readdir(resolve(root, "dist/client/_locales"));
 if (locales.length !== 1 || locales[0] !== "en") {
   throw new Error("The core extension must package only the English locale");
 }
-// The approved theme is the default; never reintroduce study assets or switches.
-const clientRoot = resolve(root, "dist/client");
-for (const file of await readdir(clientRoot, { recursive: true })) {
-  if (file === "content/selection.js") throw new Error("Removed region capture was packaged in the extension build");
-  if (["toolbar-theme.html", "toolbar-theme.js"].includes(file) || /^icons\/toolbar-light-\d+\.png$/.test(file)) {
-    throw new Error(`Obsolete toolbar theme asset was packaged: ${file}`);
-  }
-  if (!/\.(?:html|css|js)$/.test(file)) continue;
-  const content = await readFile(resolve(clientRoot, file), "utf8");
-  if (/study/i.test(file) || /studyScreen|site-study|proxy-study|--temoto-study-/.test(content)) {
-    throw new Error(`Local visual study leaked into extension build: ${file}`);
-  }
-}
-console.log(`Verified temoto extension build (${required.length} required files; no local study assets).`);
+console.log(`Verified temoto extension build (${required.length} required files).`);

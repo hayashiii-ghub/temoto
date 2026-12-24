@@ -1,4 +1,4 @@
-# 依存導入・開発サーバー・ビルド・検査を container で行う。AI・Git・gh と cf の認証は Mac で行う
+# 依存導入・開発サーバー・ビルド・検査を container で行う。AI・Git・gh は Mac で使い、cf のログインは home volume にだけ置く
 x-dev: &dev
   image: dev-environment:0.4.1
   volumes:

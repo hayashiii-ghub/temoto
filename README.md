@@ -6,17 +6,13 @@ A Chrome extension with Color Picker, Screenshot, and Video Speed.
 - [Install from Chrome Web Store](https://chromewebstore.google.com/detail/temoto-for-chrome/gcncgknjklghkoeiapcbdghodepnllid)
 - [Privacy policy](browser/temoto-chrome/PRIVACY.md)
 
-Open temoto from Chrome's toolbar and choose a tool.
-
-The toolbar icon switches with Chrome's light or dark appearance, read from open web pages. With a Chrome Web Store theme it may not match the toolbar, but it stays visible.
+Open temoto from Chrome's toolbar and choose a tool. The toolbar icon switches with Chrome's light or dark appearance, read from open web pages. With a Chrome Web Store theme it may not match the toolbar, but it stays visible.
 
 ## Development
 
-Everything builds and runs in Docker Compose ([`compose.yaml`](compose.yaml), image `dev-environment:0.4.1` with Node.js 26.13.1 and Bun 1.4.5, built from `dev-environment/` in `hayashiii-ghub/dotfiles`). Versions follow `site/.node-version`, `site/.bun-version` and each `packageManager`. Start Docker Desktop and run commands from the repository root. Dependencies and cache stay in named volumes.
+Everything runs in Docker Compose ([`compose.yaml`](compose.yaml)); its image is built from `dev-environment/` in `hayashiii-ghub/dotfiles`. Start Docker Desktop and run commands from the repository root. Dependencies and caches stay in named volumes.
 
-## Extension
-
-The `chrome` service works in `browser/temoto-chrome/`.
+### Extension
 
 ```sh
 docker compose run --rm chrome bun install --frozen-lockfile
@@ -26,9 +22,7 @@ docker compose run --rm chrome bun run build
 
 Load `browser/temoto-chrome/dist/client` in Chrome with **Load unpacked** (`chrome://extensions`, Developer mode). `docker compose run --rm chrome bun run package` writes the Store ZIP to `browser/temoto-chrome/release/`.
 
-## Website on Cloudflare
-
-The website in `site/` uses the `dev` service. `site/package.json` and `site/bun.lock` pin cf `1.1.0`, Vite+ `1.10.0` and `@cloudflare/vite-plugin`. The page is rendered from React by a small plugin in `site/vite.config.ts`. `--mode preview` targets `temoto-site-preview` without a custom domain. Explicit `--mode production` selects `temoto-site` and binds `temoto.shigoto.dev`, which Cloudflare serves. Run:
+### Website
 
 ```sh
 docker compose run --rm dev bun install --frozen-lockfile
@@ -38,12 +32,35 @@ docker compose run --rm dev bun run cf:check
 docker compose run --rm --service-ports dev bun run dev
 ```
 
-Open `http://localhost:8794`. Ctrl+C stops the preview and removes the container. `cf:check` rebuilds the site and the Cloudflare Build Output under `site/.cloudflare/`, then validates deployment without uploading.
+The last command serves the site at `http://localhost:8794`; Ctrl+C stops it and removes the container. `cf:check` rebuilds the site and validates the deployment without uploading.
 
-Manual deploys also run the cf pinned in `site/` inside Docker. The first time, run `docker compose run --rm dev node node_modules/cf/bin/cf auth login --no-browser` and approve the shown code in a browser; the login stays only in this project's `home` volume. To publish to the preview Worker, run `docker compose run --rm dev node node_modules/cf/bin/cf build --mode preview`, then `docker compose run --rm dev node node_modules/cf/bin/cf deploy --prebuilt --mode preview --worker temoto-site-preview`. This changes no custom domain or DNS.
+## Publishing the website
 
-Build and dry-run production with `docker compose run --rm dev bun run cf:check:production`. Both modes share one Build Output directory, so rebuild the intended mode immediately before a deploy. Vite builds `production` when `--mode` is omitted, so pass `--mode preview` for the preview Worker; both check scripts pass the expected `--mode` and `--worker`. After review, deploy production with `docker compose run --rm dev node node_modules/cf/bin/cf deploy --prebuilt --mode production --worker temoto-site`. It also applies the production custom domain, so treat it as a live DNS change and keep the domain declaration in source.
+Merging to `main` publishes https://temoto.shigoto.dev through Cloudflare Workers Builds, with these settings:
 
-Cloudflare Workers Builds publishes `main` only. Set the root directory to `site/`; Node.js and Bun come from `site/.node-version` and `packageManager` (26.13.1, 1.4.5), so do not set `NODE_VERSION` or `BUN_VERSION` in the dashboard. Use build command `bun run check && bun run test && bun run cf:build:production` and deploy command `node node_modules/cf/bin/cf deploy --prebuilt --mode production --worker temoto-site`.
+- Root directory: `site/`
+- Build command: `bun run check && bun run test && bun run cf:build:production`
+- Deploy command: `node node_modules/cf/bin/cf deploy --prebuilt --mode production --worker temoto-site`
+- Node.js and Bun come from `site/.node-version` and `packageManager`, so do not set `NODE_VERSION` or `BUN_VERSION`.
+
+To deploy by hand, log in once and approve the shown code in a browser. The login stays in this project's `home` volume.
+
+```sh
+docker compose run --rm dev node node_modules/cf/bin/cf auth login --no-browser
+```
+
+Both targets share one build output, so build right before each deploy. The preview Worker has no custom domain:
+
+```sh
+docker compose run --rm dev node node_modules/cf/bin/cf build --mode preview
+docker compose run --rm dev node node_modules/cf/bin/cf deploy --prebuilt --mode preview --worker temoto-site-preview
+```
+
+Production also applies the custom domain, so treat it as a live DNS change:
+
+```sh
+docker compose run --rm dev bun run cf:check:production
+docker compose run --rm dev node node_modules/cf/bin/cf deploy --prebuilt --mode production --worker temoto-site
+```
 
 [MIT License](LICENSE)

@@ -12,16 +12,9 @@ export default defineConfig({
       },
     },
   },
-  optimizeDeps: {
-    include: ["react", "react-dom/client"],
-  },
   server: {
     fs: { allow: [import.meta.dirname, resolve(import.meta.dirname, "../shared")] },
     host: "0.0.0.0",
-    allowedHosts: ["terminal.local"],
-    warmup: {
-      clientFiles: ["./src/main.tsx"],
-    },
   },
   plugins: [react()],
 });

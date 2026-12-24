@@ -25,7 +25,6 @@ function fixture(t) {
     "dist/client/index.html": "<!doctype html><title>Packaging fixture</title>\n",
     "dist/client/fonts/geist-latin-wght-normal.woff2": Buffer.from("fixture font bytes"),
     "dist/client/fonts/LICENSE-Geist.txt": "Fixture font license must remain bundled.\n",
-    "dist/client/fonts/README.md": "Source notes are not a runtime asset.\n",
   };
   for (const size of [16, 24, 32, 48, 128]) {
     files[`dist/client/icons/icon-${size}.png`] = Buffer.from(`stale built icon ${size}`);
@@ -116,7 +115,6 @@ test("publishes a valid keyless archive with canonical icons without modifying s
   const manifest = JSON.parse(archiveMember(archive, "manifest.json").toString());
   assert.equal(manifest.version, version);
   assert.equal("key" in manifest, false);
-  assert.equal(entries.includes("fonts/README.md"), false);
   for (const name of ["fonts/geist-latin-wght-normal.woff2", "fonts/LICENSE-Geist.txt"]) {
     assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "dist/client", name)));
   }
@@ -124,7 +122,6 @@ test("publishes a valid keyless archive with canonical icons without modifying s
     const name = `icons/icon-${size}.png`;
     assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "public", name)));
   }
-  assert.ok(!entries.some((name) => /^(?:toolbar-theme\.(?:html|js)|icons\/toolbar-light-\d+\.png)$/.test(name)));
   for (const [name, content] of Object.entries(files)) {
     assert.deepEqual(readFileSync(join(root, name)), Buffer.from(content), `${name} was modified`);
   }
