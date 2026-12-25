@@ -1,6 +1,6 @@
 # Chrome Web Store submission copy
 
-This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.3.0**, which is ready and has **not been submitted**. Version **1.2.6** is live with [the copy at `ec9920a`](https://github.com/hayashiii-ghub/temoto/blob/ec9920a32af3244b419d8dfa5aa80bad4fb99d6c/browser/temoto-chrome/store/listing.md).
+This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.3.0**, submitted on **2026-12-25** and awaiting review. Version **1.2.6** is live with [the copy at `ec9920a`](https://github.com/hayashiii-ghub/temoto/blob/ec9920a32af3244b419d8dfa5aa80bad4fb99d6c/browser/temoto-chrome/store/listing.md).
 
 Item ID: `gcncgknjklghkoeiapcbdghodepnllid`
 
@@ -92,8 +92,8 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 - A proxy left on in 1.2.6 stays on after the update, and the new version cannot clear it. Select Off in 1.2.6 first, or remove temoto from Chrome.
 - 2026-12-24: set version **1.3.0** in `package.json`, the source manifest and the version test. `bun run test` passed 117 tests, and `bun run package` verified the build.
 - Store ZIP: `release/temoto-v1.3.0.zip`, **136,721 bytes**, SHA-256 `830ad70682c6ab973b651b5f9fa38819c9670faebfdf7301bee88d3618b412fa`. Its manifest is 1.3.0 without `key` and asks for `activeTab`, `scripting`, `storage` and `clipboardWrite`; every other file matches the build. The unpacked ZIP passed 11 popup, shortcut, badge and capture checks in Chromium, in light and in dark.
-- Not checked yet: this version in the owner's Chrome, and a real eyedropper pick.
-- To submit: upload the ZIP, the four screenshots, the promo tile and the 128px icon, and remove the five old screenshots. Replace the listing copy, permission justifications, data disclosures and reviewer instructions in the dashboard with the text above.
+- 2026-12-25: the owner tried this version in Chrome and reported no problems with Color Picker, Screenshot or Video Speed.
+- 2026-12-25, 10:53 JST: submitted for review with the ZIP, the four screenshots, the promo tile, the 128px icon and the text above; the five old screenshots are gone from the draft. The dashboard then showed the draft as awaiting review. It becomes public automatically once approved.
 - Keep these dashboard settings: the Website content and Web history disclosures, no remote code, the three certifications, free, public, all regions, and automatic publication after approval.
 
 ## Release history
@@ -102,6 +102,7 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 
 | Version | Submitted | Public | Change |
 | --- | --- | --- | --- |
+| 1.3.0 | 2026-12-25 | in review | Three tools, one ruled design, a toolbar icon that follows Chrome's light or dark appearance, and four new screenshots |
 | 1.2.6 | 2026-10-30, images 2026-11-30 | seen 2026-12-24 | Larger toolbar icon, then five new screenshots |
 | 1.2.5 | 2026-10-29 | 2026-10-30 | New app logo and icon colors |
 | 1.2.4 | 2026-10-28 | 2026-10-29 | Square corners, no pale fringe around the icon |
