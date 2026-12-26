@@ -1,6 +1,6 @@
 # Chrome Web Store submission copy
 
-This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.3.0**, submitted on **2026-12-25** and awaiting review. Version **1.2.6** is live with [the copy at `ec9920a`](https://github.com/hayashiii-ghub/temoto/blob/ec9920a32af3244b419d8dfa5aa80bad4fb99d6c/browser/temoto-chrome/store/listing.md).
+This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.3.0**, public since **2026-12-25**.
 
 Item ID: `gcncgknjklghkoeiapcbdghodepnllid`
 
@@ -68,7 +68,6 @@ The 1.3.0 screenshots, redrawn on 2026-12-25, are the built popup's own screens,
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
 - Screenshots for 1.3.0, in this order (1280 × 800 PNG): `store/assets/screenshot-1-tools-1280x800.png`, `screenshot-2-color-picker-1280x800.png`, `screenshot-3-screenshot-1280x800.png`, `screenshot-4-video-speed-1280x800.png`. The tool list comes first because the Store opens on the first image.
 - Small promo tile for 1.3.0: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the name and the three tool icons, because the Store asks for the brand here instead of a screenshot or text.
-- Live with 1.2.6: the five numbered JPEG screenshots and `promo-small-440x280.jpg` in the same folder.
 
 ## Reviewer test instructions
 
@@ -86,14 +85,15 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 4. On a page with HTML5 video, use the popup and G/D/S shortcuts. Confirm commands stay within 0.25–5× and controls/badges follow actual page rate changes. Changing or inserting a video must keep its own rate; external rates outside the control range must be displayed accurately. Editable fields and modifier combinations must keep normal typing behavior. A page without video shows No video.
 5. Optional video bridge check: use the opted-in fixture to check extension availability and set video speed in the requesting tab. Confirm that it exposes no screenshots, picked colors, preferences, or other-tab controls.
 
-## Submitting 1.3.0
+## 1.3.0 release record
 
 - 2026-12-24: removed CSS and Proxy with its `proxy` permission, leaving Color Picker, Screenshot and Video Speed. The popup, capture preview and website demos now share one ruled layout. The toolbar icon now follows the gray, line width and height of Chrome's own toolbar icons and switches with Chrome's light or dark appearance; a mid-gray outline stands in until the first web page loads. The Store icon, the popup and the website use the same line mark.
 - A proxy left on in 1.2.6 stays on after the update, and the new version cannot clear it. Select Off in 1.2.6 first, or remove temoto from Chrome.
 - 2026-12-24: set version **1.3.0** in `package.json`, the source manifest and the version test. `bun run test` passed 117 tests, and `bun run package` verified the build.
 - Store ZIP: `release/temoto-v1.3.0.zip`, **136,721 bytes**, SHA-256 `830ad70682c6ab973b651b5f9fa38819c9670faebfdf7301bee88d3618b412fa`. Its manifest is 1.3.0 without `key` and asks for `activeTab`, `scripting`, `storage` and `clipboardWrite`; every other file matches the build. The unpacked ZIP passed 11 popup, shortcut, badge and capture checks in Chromium, in light and in dark.
 - 2026-12-25: the owner tried this version in Chrome and reported no problems with Color Picker, Screenshot or Video Speed.
-- 2026-12-25, 10:53 JST: submitted for review with the ZIP, the four screenshots, the promo tile, the 128px icon and the text above; the five old screenshots are gone from the draft. The dashboard then showed the draft as awaiting review. It becomes public automatically once approved.
+- 2026-12-25, 10:53 JST: submitted for review with the ZIP, the four screenshots, the promo tile, the 128px icon and the text above; the five old screenshots are gone from the draft. It became public automatically once approved, the same day.
+- 2026-12-26: checked the public version. The Store page shows 1.3.0, updated on 2026-12-25, with the text above and the four screenshots, in order and identical to the originals. The copy installed from the Store has the ZIP's code, icon pictures and permissions; its manifest only gains `key` and `update_url`.
 - Keep these dashboard settings: the Website content and Web history disclosures, no remote code, the three certifications, free, public, all regions, and automatic publication after approval.
 
 ## Release history
@@ -102,7 +102,7 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 
 | Version | Submitted | Public | Change |
 | --- | --- | --- | --- |
-| 1.3.0 | 2026-12-25 | in review | Three tools, one ruled design, a toolbar icon that follows Chrome's light or dark appearance, and four new screenshots |
+| 1.3.0 | 2026-12-25 | 2026-12-25 | Three tools, one ruled design, a toolbar icon that follows Chrome's light or dark appearance, and four new screenshots |
 | 1.2.6 | 2026-10-30, images 2026-11-30 | seen 2026-12-24 | Larger toolbar icon, then five new screenshots |
 | 1.2.5 | 2026-10-29 | 2026-10-30 | New app logo and icon colors |
 | 1.2.4 | 2026-10-28 | 2026-10-29 | Square corners, no pale fringe around the icon |
