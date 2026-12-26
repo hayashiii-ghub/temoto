@@ -25,7 +25,7 @@ function renderDocument(publicDirectory: string, scripts: string[], styles: stri
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#1f1f1f" media="(prefers-color-scheme: dark)">
 <title>temoto</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${siteURL}/">
@@ -39,7 +39,7 @@ function renderDocument(publicDirectory: string, scripts: string[], styles: stri
 <meta property="og:image" content="${imageURL}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="temoto's tool list: Color Picker, Screenshot, Video Speed">
+<meta property="og:image:alt" content="temoto's three icons below the browser's toolbar: Color Picker, Screenshot and Video Speed">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="temoto">
 <meta name="twitter:description" content="${description}">

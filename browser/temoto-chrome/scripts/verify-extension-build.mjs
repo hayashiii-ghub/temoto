@@ -17,8 +17,7 @@ const required = [
   "dist/client/content/appearance.js",
   "dist/client/icons/icon-128.png",
   ...[16, 24, 32, 48].flatMap((size) => ["", "dark-", "neutral-"].map((scheme) => `dist/client/icons/icon-${scheme}${size}.png`)),
-  "dist/client/fonts/geist-latin-wght-normal.woff2",
-  "dist/client/fonts/LICENSE-Geist.txt",
+  "dist/client/icons/LICENSE-Material-Symbols.txt",
   "dist/client/_locales/en/messages.json",
 ];
 
@@ -28,15 +27,13 @@ const packageJson = JSON.parse(await readFile(resolve(root, "package.json"), "ut
 const videoSpeedScript = manifest.content_scripts?.find((entry) => entry.js?.includes("content/video-speed.js"));
 const webMcpScript = manifest.content_scripts?.find((entry) => entry.js?.includes("content/webmcp.js"));
 const webMcpProviderScript = manifest.content_scripts?.find((entry) => entry.js?.includes("content/webmcp-provider.js"));
-const videoBadgeFont = manifest.web_accessible_resources?.find((entry) => entry.resources?.includes("fonts/geist-latin-wght-normal.woff2"));
 if (
   manifest.manifest_version !== 3
   || Number(manifest.minimum_chrome_version) < 116
   || manifest.action?.default_popup !== "index.html"
   || [16, 24, 32, 48].some((size) => manifest.action?.default_icon?.[size] !== `icons/icon-neutral-${size}.png`)
   || manifest.default_locale !== "en"
-  || !videoBadgeFont?.matches?.includes("http://*/*")
-  || !videoBadgeFont?.matches?.includes("https://*/*")
+  || manifest.web_accessible_resources
   || manifest.version !== packageJson.version
   || manifest.permissions?.join() !== "activeTab,scripting,storage,clipboardWrite"
   || manifest.optional_permissions

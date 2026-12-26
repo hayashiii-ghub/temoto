@@ -1,6 +1,6 @@
 # Chrome Web Store submission copy
 
-This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.3.0**, public since **2026-12-25**.
+This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for the **next version**, which has no number yet and has **not been submitted**. Version **1.3.0** is live with [the copy at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/blob/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/listing.md).
 
 Item ID: `gcncgknjklghkoeiapcbdghodepnllid`
 
@@ -44,7 +44,7 @@ Provide a compact local browser-work toolkit for web developers: pick colors, ca
 
 - `activeTab`: Grants temporary access to the current tab when the user opens temoto through Chrome, supporting requested page tools.
 - `scripting`: Reads current-page/video state, applies user-requested video speeds and prepares captures.
-- Website access on HTTP(S) pages: Loads local Video Speed shortcuts and badges in page frames. The packaged badge font is available to HTTP(S) pages; it does not request a remote font service. The handler ignores editable fields and modifier-key combinations and does not record keystrokes or transmit page content. Explicitly opted-in top-level pages may also use the limited availability/video-speed bridge. A top-level page script reads only Chrome's light or dark appearance, which selects the toolbar icon.
+- Website access on HTTP(S) pages: Loads local Video Speed shortcuts and badges in page frames. The handler ignores editable fields and modifier-key combinations and does not record keystrokes or transmit page content. Explicitly opted-in top-level pages may also use the limited availability/video-speed bridge. A top-level page script reads only Chrome's light or dark appearance, which selects the toolbar icon.
 - `storage`: Saves the last picked color, up to eight recent colors, preferred color format, and Chrome's light or dark appearance locally. Temporary capture coordination metadata uses browser-session storage.
 - `clipboardWrite`: Copies user-selected color values and screenshots.
 
@@ -63,11 +63,12 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
-The 1.3.0 screenshots, redrawn on 2026-12-25, are the built popup's own screens, edge to edge like the website's share image. Only the width of the popup differs, to fill the frame, and only the colors picked in Color Picker bring color. They are RGB PNGs without alpha, because JPEG would shift the color whose code is printed.
+The screenshots, redrawn on 2026-12-26, show the built popup in the website demo's browser frame, edge to edge like the website's share image: dark Chrome over a white page, so that the popup stands out. Only the colors in Color Picker bring color. They are RGB PNGs without alpha, because JPEG would shift the color whose code is printed.
 
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
-- Screenshots for 1.3.0, in this order (1280 × 800 PNG): `store/assets/screenshot-1-tools-1280x800.png`, `screenshot-2-color-picker-1280x800.png`, `screenshot-3-screenshot-1280x800.png`, `screenshot-4-video-speed-1280x800.png`. The tool list comes first because the Store opens on the first image.
-- Small promo tile for 1.3.0: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the name and the three tool icons, because the Store asks for the brand here instead of a screenshot or text.
+- Screenshots, in this order (1280 × 800 PNG): `store/assets/screenshot-1-tools-1280x800.png`, `screenshot-2-color-picker-1280x800.png`, `screenshot-3-screenshot-1280x800.png`, `screenshot-4-video-speed-1280x800.png`. The three icons come first because the Store opens on the first image.
+- Small promo tile: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the three tool icons, in the grays of Chrome's dark toolbar, because the Store asks for the brand here instead of a screenshot or text.
+- Live with 1.3.0: the files of the same names [at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/tree/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/assets).
 
 ## Reviewer test instructions
 
@@ -79,11 +80,18 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 
 **Full reviewer test steps**
 
-1. Open an HTTP(S) page and click the temoto toolbar icon. Confirm the launcher has exactly Color Picker, Screenshot, and Video Speed. Its controls and page overlays remain English when Chrome or the page uses another language. Change the light/dark preference and verify that the popup, capture preview and video badges follow it. Right after installation the toolbar icon is a mid-gray outline. With an HTTP(S) page open, check that it has a dark gray outline on the standard light toolbar and a light gray one on the dark toolbar, and keeps it after Chrome restarts. It can differ from the toolbar with Chrome Web Store themes and while DevTools emulates the other appearance.
-2. Pick a color with Chrome's native eyedropper. Confirm HEX/RGB/HSL copy, revisit the tool, and check that only actual picks enter the latest-eight history. Selecting a history color must not create a duplicate.
+1. Open an HTTP(S) page and click the temoto toolbar icon. Confirm the launcher is a row of exactly three icons, with the tooltips Color Picker, Screenshot, and Video Speed. Its controls and page overlays remain English when Chrome or the page uses another language. Change the light/dark preference and verify that the popup, capture preview and video badges follow it. Right after installation the toolbar icon is a mid-gray outline. With an HTTP(S) page open, check that it has a dark gray outline on the standard light toolbar and a light gray one on the dark toolbar, and keeps it after Chrome restarts. It can differ from the toolbar with Chrome Web Store themes and while DevTools emulates the other appearance.
+2. Click Color Picker. Chrome's native eyedropper starts at once, and the picked color is copied. Confirm HEX/RGB/HSL copy, revisit the tool, and press Esc to keep the saved colors. Check that only actual picks enter the latest-eight history, which appears from the second color on. Selecting a history color must not create a duplicate.
 3. Capture the visible area and the full page. Confirm that these are the only two capture actions, with no Capture options section. Confirm separate capture previews, image dimensions, Fit/100% zoom, Copy, and Save PNG. Reload a preview within an hour to confirm it retains its own capture; its Close action deletes that capture.
-4. On a page with HTML5 video, use the popup and G/D/S shortcuts. Confirm commands stay within 0.25–5× and controls/badges follow actual page rate changes. Changing or inserting a video must keep its own rate; external rates outside the control range must be displayed accurately. Editable fields and modifier combinations must keep normal typing behavior. A page without video shows No video.
+4. On a page with HTML5 video, use the popup and G/D/S shortcuts. Confirm commands stay within 0.25–5× and controls/badges follow actual page rate changes. Changing or inserting a video must keep its own rate; external rates outside the control range must be displayed accurately. Editable fields and modifier combinations must keep normal typing behavior. On a page without video the Video Speed icon is disabled, and its tooltip says so.
 5. Optional video bridge check: use the opted-in fixture to check extension availability and set video speed in the requesting tab. Confirm that it exposes no screenshots, picked colors, preferences, or other-tab controls.
+
+## Preparing the next version
+
+- 2026-12-26: rebuilt the popup, the capture preview and the video badge to look like a part of Chrome: a row of three toolbar icons, a line like the zoom bubble, a menu and the PDF viewer's bar, with the system font and Material Symbols Rounded icons. Color Picker starts the eyedropper at once and shows no color before the first pick. The website demo, its share image and the Store images follow.
+- Permissions and data handling are unchanged. The bundled badge font is gone, and with it the only web-accessible file.
+- Not checked yet: this version in the owner's Chrome.
+- To submit: set the version, build the ZIP and check it. Upload it with the four screenshots and the promo tile, and replace the permission justifications and reviewer instructions in the dashboard with the text above. Keep the dashboard settings listed under 1.3.0.
 
 ## 1.3.0 release record
 

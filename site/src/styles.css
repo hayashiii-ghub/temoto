@@ -70,35 +70,112 @@ h1 {
 .product {
   margin-top: 48px;
 }
-.launcher {
-  width: min(362px, 100%);
-  border: 1px solid var(--line);
-  outline: 0;
-}
-.launcher ul {
-  list-style: none;
-}
-.launcher .stage {
-  max-height: 213px;
-  padding: 12px;
-}
-.sample-video .label > span {
+.browser {
   position: relative;
-  left: 0;
-  width: 12px;
+  border: 1px solid var(--line);
+}
+/* Chrome's toolbar and the place where it opens temoto, measured in Chrome itself. */
+.toolbar {
+  display: flex;
+  gap: 9px;
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+}
+.address {
+  flex: 1;
+  padding: 7px 16px;
+  border-radius: 17px;
+  background: var(--fill);
+  color: var(--muted);
+}
+.popup {
+  position: absolute;
+  top: 40px;
+  right: 8px;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 5px #0003;
+}
+.page {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  padding: 24px;
+  background: var(--paper);
+}
+.page i {
+  display: block;
+  height: 8px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: light-dark(#e0e0e0, #444);
+}
+.video + i {
   height: 12px;
-  background: currentColor;
-  animation: play 4s linear infinite alternate;
+  border-radius: 6px;
+}
+.browser > .capture {
+  position: absolute;
+  inset: 47px 0 0;
+}
+.video {
+  position: relative;
+  width: 66%;
+  aspect-ratio: 16 / 9;
+  background: light-dark(#e6e6e6, #121212);
+}
+.video > i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 0;
+  background: var(--outline);
+  transform: scaleX(0.4);
+  transform-origin: 0;
+  animation: play 12s linear -4.8s infinite paused;
+}
+.video > [data-playing="true"] {
+  animation-play-state: running;
 }
 @keyframes play {
+  from {
+    transform: scaleX(0);
+  }
   to {
-    left: calc(100% - 12px);
+    transform: none;
+  }
+}
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #ffffffe6;
+  color: #1f1f1f;
+  font:
+    500 12px/16px system-ui,
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  .badge {
+    background: #1f1f1fcc;
+    color: #e3e3e3;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sample-video .label > span {
+  .video > i {
     animation: none;
   }
+}
+.browser small {
+  white-space: nowrap;
+}
+.browser .stage {
+  padding: 16px;
+}
+.browser a.icon:hover {
+  background: var(--hover);
 }
 figcaption {
   margin-top: 16px;
@@ -119,6 +196,18 @@ figcaption {
   color: var(--ink);
 }
 @media (max-width: 640px) {
+  .browser strong {
+    display: none;
+  }
+  .capture > .line {
+    padding-right: 9px;
+  }
+  .capture > .line > small {
+    margin-left: 0;
+  }
+  .capture .choice {
+    margin: 0;
+  }
   main {
     margin: 42px auto 56px;
   }

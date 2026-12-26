@@ -4,20 +4,16 @@
 <meta charset="utf-8">
 <title>temoto promo tile</title>
 <style>
-@font-face { font-family: Geist; src: url("/repo/site/public/brand/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; }
-* { box-sizing: border-box; margin: 0; }
-body { display: grid; grid-template: 1fr 92px / repeat(3, 1fr); gap: 2px; height: 100vh; overflow: hidden; background: #202124; color: #202124; -webkit-font-smoothing: antialiased; }
-section { display: grid; place-items: center; background: #ffa9c2; }
-section:first-of-type { grid-column: 1 / -1; }
-/* The padding cancels the space Geist leaves around the letters. */
-h1 { padding: 0 .055em .07em 0; font: 600 129px/1 Geist, sans-serif; letter-spacing: -.055em; }
-svg { display: block; width: 52px; height: 52px; fill: currentColor; }
+/* The Store asks for the brand here, without text: the three tools in the grays of Chrome's dark toolbar. */
+body { display: flex; align-items: center; justify-content: space-evenly; height: 100vh; margin: 0; overflow: hidden; background: #3c3c3c; }
+/* The margins cancel the empty space inside the icons, so that all gaps look equal. */
+svg { width: 128px; height: 128px; margin: 0 -10.67px; fill: #e3e3e3; }
+svg:first-child { margin: 0 -16px; }
 </style>
 </head>
 <body>
-<section><h1>temoto</h1></section>
-<section><svg><use href="/repo/site/public/tools/icons.svg#eyedropper"/></svg></section>
-<section><svg><use href="/repo/site/public/tools/icons.svg#scan"/></svg></section>
-<section><svg><use href="/repo/site/public/tools/icons.svg#gauge"/></svg></section>
+<svg><use href="/tools/icons.svg#eyedropper"/></svg>
+<svg><use href="/tools/icons.svg#camera"/></svg>
+<svg><use href="/tools/icons.svg#speed"/></svg>
 </body>
 </html>

@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const source = await readFile(new URL("../dist/client/content/video-speed.js", import.meta.url), "utf8");
 
-function loadContentScript(initialSpeed = 1.5, videoCount = 2, fontOptions = null, lightMode = false) {
+function loadContentScript(initialSpeed = 1.5, videoCount = 2, lightMode = false) {
   class HTMLElement {
     constructor(tagName = "DIV", isContentEditable = false) {
       this.tagName = tagName;
@@ -57,16 +57,12 @@ function loadContentScript(initialSpeed = 1.5, videoCount = 2, fontOptions = nul
   const messageListeners = new Set();
   const sentMessages = [];
   const notifications = [];
-  const fonts = new Set();
-  const requestedFonts = [];
-  const createdFonts = [];
   const themeListeners = new Set();
   const lightScheme = {
     matches: lightMode,
     addEventListener(type, listener) { if (type === "change") themeListeners.add(listener); },
     removeEventListener(type, listener) { if (type === "change") themeListeners.delete(listener); },
   };
-  let pageFetches = 0;
   let observerCallback = () => {};
   let disconnected = false;
   let canceledFrames = 0;
@@ -98,7 +94,6 @@ function loadContentScript(initialSpeed = 1.5, videoCount = 2, fontOptions = nul
       documentListeners.get(type).add(listener);
     },
     removeEventListener(type, listener) { documentListeners.get(type)?.delete(listener); },
-    fonts,
   };
   class MutationObserver {
     constructor(callback) { observerCallback = callback; }
@@ -117,11 +112,6 @@ function loadContentScript(initialSpeed = 1.5, videoCount = 2, fontOptions = nul
       },
       sendMessage(message) {
         sentMessages.push(message);
-        if (message.type === "GET_VIDEO_BADGE_FONT") {
-          requestedFonts.push(message);
-          if (fontOptions?.requestFont) return fontOptions.requestFont(message);
-          return Promise.resolve({ ok: true, bytes: [1, 2, 3] });
-        }
         if (notificationError) {
           if (rejectNotification) return Promise.reject(notificationError);
           throw notificationError;
@@ -130,17 +120,6 @@ function loadContentScript(initialSpeed = 1.5, videoCount = 2, fontOptions = nul
       },
     },
   };
-  class MockFontFace {
-    constructor(family, bytes, descriptors) {
-      Object.assign(this, { family, bytes, descriptors });
-      createdFonts.push(this);
-    }
-    async load() {
-      if (fontOptions?.loadFont) await fontOptions.loadFont();
-      return this;
-    }
-  }
-
   vm.runInNewContext(source, {
     window,
     document,
@@ -148,25 +127,11 @@ function loadContentScript(initialSpeed = 1.5, videoCount = 2, fontOptions = nul
     HTMLElement,
     MutationObserver,
     queueMicrotask: (callback) => notifications.push(callback),
-    fetch() {
-      pageFetches++;
-      assert.fail("The page must not fetch the badge font");
-    },
-    ...(fontOptions && {
-      FontFace: MockFontFace,
-    }),
   });
 
   return {
     videos,
     sentMessages,
-    fonts,
-    requestedFonts,
-    createdFonts,
-    async settleFont() {
-      await new Promise(setImmediate);
-      assert.equal(pageFetches, 0, "The page must not fetch the badge font");
-    },
     flushNotifications() {
       while (notifications.length) notifications.shift()();
     },
@@ -272,9 +237,9 @@ test("each video shows a passive badge that follows rate changes", () => {
 
 for (const lightMode of [false, true]) {
   test(`video badges start in the browser's ${lightMode ? "light" : "dark"} scheme`, () => {
-    const page = loadContentScript(1.5, 2, null, lightMode);
-    assert.ok(page.badges().every((badge) => badge.style.background === (lightMode ? "rgba(255,255,255,.9)" : "rgba(32,33,36,.8)")));
-    assert.ok(page.badges().every((badge) => badge.style.color === (lightMode ? "rgba(32,33,36,.9)" : "rgba(232,234,237,.9)")));
+    const page = loadContentScript(1.5, 2, lightMode);
+    assert.ok(page.badges().every((badge) => badge.style.background === (lightMode ? "rgba(255,255,255,.9)" : "rgba(31,31,31,.8)")));
+    assert.ok(page.badges().every((badge) => badge.style.color === (lightMode ? "#1f1f1f" : "#e3e3e3")));
   });
 }
 
@@ -285,21 +250,21 @@ test("scheme changes update existing and new badges without changing speeds, and
   page.setLightMode(true);
   page.flushNotifications();
   assert.ok(page.badges().every((badge) => badge.style.background === "rgba(255,255,255,.9)"));
-  assert.ok(page.badges().every((badge) => badge.style.color === "rgba(32,33,36,.9)"));
+  assert.ok(page.badges().every((badge) => badge.style.color === "#1f1f1f"));
   assert.deepEqual(page.videos.map((video) => video.playbackRate), [1.5, 1.5]);
   assert.equal(page.sentMessages.length, initialMessages);
   page.replaceVideo(0, 2);
   assert.ok(page.badges().every((badge) => badge.style.background === "rgba(255,255,255,.9)"));
   page.setLightMode(false);
   const badges = page.badges();
-  assert.ok(badges.every((badge) => badge.style.background === "rgba(32,33,36,.8)"));
-  assert.ok(badges.every((badge) => badge.style.color === "rgba(232,234,237,.9)"));
+  assert.ok(badges.every((badge) => badge.style.background === "rgba(31,31,31,.8)"));
+  assert.ok(badges.every((badge) => badge.style.color === "#e3e3e3"));
   assert.deepEqual(page.videos.map((video) => video.playbackRate), [2, 1.5]);
   assert.equal(page.resources().themeListeners, 1);
   page.cleanup();
   assert.equal(page.resources().themeListeners, 0);
   page.setLightMode(true);
-  assert.ok(badges.every((badge) => badge.style.background === "rgba(32,33,36,.8)"));
+  assert.ok(badges.every((badge) => badge.style.background === "rgba(31,31,31,.8)"));
   assert.equal(page.badges().length, 0);
 });
 
@@ -514,108 +479,4 @@ for (const asynchronous of [false, true]) {
     assert.equal(page.sentMessages[0].type, "VIDEO_STATE_CHANGED");
     assertStopped(page);
   });
-}
-
-test("video badges remain readable sans text when FontFace is unavailable", () => {
-  const page = loadContentScript();
-  assert.ok(page.badges().every((badge) => badge.style.font.startsWith("600 12px/1.2")));
-  assert.ok(page.badges().every((badge) => badge.style.font.endsWith("sans-serif")));
-  assert.ok(page.badges().every((badge) => badge.style.fontVariantNumeric === "tabular-nums"));
-  assert.equal(page.requestedFonts.length, 0);
-  assert.deepEqual(page.sentMessages, []);
-  page.keydown(keyEvent("d", [page.element()]));
-  assert.deepEqual(page.videos.map((video) => video.playbackRate), [1.75, 1.75]);
-});
-
-test("the first video requests one worker font and cleanup removes only temoto's face", async () => {
-  const page = loadContentScript(1.5, 2, {});
-  const existingPageFont = { family: "page font" };
-  page.fonts.add(existingPageFont);
-  await page.settleFont();
-  assert.equal(page.requestedFonts.length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(page.requestedFonts[0])), { type: "GET_VIDEO_BADGE_FONT" });
-  assert.equal(page.createdFonts.length, 1);
-  assert.equal(page.createdFonts[0].family, "temoto Geist Sans");
-  assert.equal(page.createdFonts[0].descriptors.weight, "100 900");
-  assert.equal(Object.prototype.toString.call(page.createdFonts[0].bytes), "[object ArrayBuffer]");
-  assert.deepEqual(Array.from(new Uint8Array(page.createdFonts[0].bytes)), [1, 2, 3]);
-  assert.ok(page.fonts.has(page.createdFonts[0]));
-  page.replaceVideo(0, 1);
-  await page.settleFont();
-  assert.equal(page.requestedFonts.length, 1);
-  page.cleanup();
-  assert.deepEqual([...page.fonts], [existingPageFont]);
-  assert.equal(page.badges().length, 0);
-});
-
-test("pages without videos wait to load the badge font until a video appears", async () => {
-  const page = loadContentScript(1, 0, {});
-  await page.settleFont();
-  assert.equal(page.requestedFonts.length, 0);
-  const firstVideo = loadContentScript(1, 1).videos[0];
-  page.videos.push(firstVideo);
-  page.syncVideos();
-  await page.settleFont();
-  assert.equal(page.requestedFonts.length, 1);
-  assert.equal(page.fonts.size, 1);
-});
-
-for (const failure of ["request", "response", "decode"]) {
-  test(`a badge font ${failure} failure does not disable local video controls`, async () => {
-    const options = failure === "request"
-      ? { requestFont: async () => { throw new Error("Could not establish connection"); } }
-      : failure === "response"
-        ? { requestFont: async () => ({ ok: false }) }
-        : { loadFont: async () => { throw new Error("Invalid font data"); } };
-    const page = loadContentScript(1.5, 2, options);
-    await page.settleFont();
-    assert.equal(page.requestedFonts.length, 1);
-    assert.equal(page.fonts.size, 0);
-    assert.equal(page.badges().length, 2);
-    assert.ok(page.badges().every((badge) => badge.style.font.endsWith("sans-serif")));
-    page.keydown(keyEvent("d", [page.element()]));
-    assert.deepEqual(page.videos.map((video) => video.playbackRate), [1.75, 1.75]);
-    assert.equal(page.resources().disconnected, false);
-  });
-}
-
-test("invalid worker font bytes keep sans fallback and local video controls", async () => {
-  for (const bytes of [undefined, "1,2,3", [], [1, 256], [1, 2.5]]) {
-    const page = loadContentScript(1.5, 2, { requestFont: async () => ({ ok: true, bytes }) });
-    await page.settleFont();
-    assert.equal(page.requestedFonts.length, 1);
-    assert.equal(page.createdFonts.length, 0);
-    assert.equal(page.fonts.size, 0);
-    assert.ok(page.badges().every((badge) => badge.style.font.endsWith("sans-serif")));
-    page.keydown(keyEvent("d", [page.element()]));
-    assert.deepEqual(page.videos.map((video) => video.playbackRate), [1.75, 1.75]);
-    assert.equal(page.resources().disconnected, false);
-  }
-});
-
-for (const pendingStage of ["response", "load"]) {
-  for (const stop of ["cleanup", "invalidation"]) {
-    test(`${stop} during font ${pendingStage} prevents late font registration`, async () => {
-      let finish;
-      const pending = new Promise((resolve) => { finish = resolve; });
-      const options = pendingStage === "response"
-        ? { requestFont: () => pending }
-        : { loadFont: () => pending };
-      const page = loadContentScript(1.5, 2, options);
-      await page.settleFont();
-      assert.equal(page.requestedFonts.length, 1);
-      assert.equal(page.fonts.size, 0);
-      if (stop === "cleanup") page.cleanup();
-      else {
-        page.invalidate();
-        page.syncVideos();
-      }
-      finish(pendingStage === "response" ? { ok: true, bytes: [1, 2, 3] } : undefined);
-      await page.settleFont();
-      assert.equal(page.createdFonts.length, pendingStage === "response" ? 0 : 1);
-      assert.equal(page.fonts.size, 0);
-      assert.equal(page.badges().length, 0);
-      assert.equal(page.resources().disconnected, true);
-    });
-  }
 }
