@@ -129,25 +129,18 @@ test("ships browser bundles and font assets without a server runtime", () => {
   assert.match(html, /rel="canonical" href="https:\/\/temoto\.shigoto\.dev\/"/);
 });
 
-test("renders the three launcher tools and sample playback rate without JavaScript", async () => {
+test("renders the three tools and the sample playback rate without JavaScript", async () => {
   const html = render();
-  const tools = ["Color Picker", "Screenshot", "Video Speed"];
-  const lists = [...html.matchAll(/<(ul|ol)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((match) => match[2]);
-  const launcher = lists.find((list) => tools.every((tool) => textContent(list).includes(tool)));
-  assert.ok(launcher, "the launcher must expose all three tool names in server HTML");
-  const rows = [...launcher.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((match) =>
-    textContent(match[1]),
+  const buttons = [...html.matchAll(/<button\b[^>]*>/g)].map((match) =>
+    attribute(match[0], "aria-label"),
   );
-  assert.equal(rows.length, 3);
-  for (const tool of tools)
-    assert.ok(
-      rows.some((row) => row.includes(tool)),
-      `${tool} must have a launcher row`,
-    );
-  assert.match(rows.find((row) => row.includes("Video Speed")) ?? "", /1\.5×/);
+  assert.deepEqual(buttons, ["temoto", "Color Picker", "Screenshot", "Video Speed"]);
+  const caption = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/.exec(html)?.[1] ?? "";
+  assert.match(textContent(caption), /Color Picker, Screenshot and Video Speed/);
+  assert.match(textContent(html), /1\.5×/);
 });
 
-test("keeps rendered assets and font licenses available", async () => {
+test("keeps rendered assets and licenses available", async () => {
   const html = render();
   const dependencies = new Set<string>();
   for (const match of html.matchAll(/<img\b[^>]*>/g)) {
@@ -159,6 +152,13 @@ test("keeps rendered assets and font licenses available", async () => {
   for (const [, name] of html.matchAll(/href="\/tools\/icons\.svg#([\w-]+)"/g)) {
     assert.ok(icons.includes(`id="${name}"`), `${name} must be in the icon file`);
   }
+  const drawings = readFileSync(
+    new URL("../../browser/temoto-chrome/src/icons.tsx", import.meta.url),
+    "utf8",
+  );
+  for (const [, path] of icons.matchAll(/ d="([^"]+)"/g)) {
+    assert.ok(drawings.includes(path), "the icons must be the extension's own drawings");
+  }
   const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
   for (const match of css.matchAll(/url\("(\/[^"\n]+)"\)/g)) {
     dependencies.add(new URL(`../public${match[1]}`, import.meta.url).href);
@@ -167,7 +167,7 @@ test("keeps rendered assets and font licenses available", async () => {
   for (const dependency of dependencies) {
     assert.ok(readFileSync(new URL(dependency)).length > 0, `${dependency} must be available`);
   }
-  for (const license of ["brand/Geist-LICENSE.txt", "tools/PHOSPHOR-LICENSE"]) {
+  for (const license of ["brand/Geist-LICENSE.txt", "tools/LICENSE-Material-Symbols.txt"]) {
     assert.ok(
       readFileSync(new URL(`../public/${license}`, import.meta.url)).length > 0,
       `${license} must be retained`,

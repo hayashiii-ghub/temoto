@@ -1,4 +1,4 @@
-import { LauncherPreview } from "./components/launcher-preview";
+import { Demo } from "./components/demo";
 
 const repositoryUrl = "https://github.com/hayashiii-ghub/temoto";
 const chromeStoreUrl =
@@ -10,8 +10,10 @@ export default function Home() {
       <h1>temoto</h1>
       <p className="tagline">Less friction. More doing.</p>
       <figure className="product" aria-label="Three tools, close at hand">
-        <LauncherPreview />
-        <figcaption id="demo-note">Click a tool to try the interactive demo.</figcaption>
+        <Demo />
+        <figcaption id="demo-note">
+          Color Picker, Screenshot and Video Speed. Click an icon to try it.
+        </figcaption>
       </figure>
       <nav className="links" aria-label="Links">
         <a href={chromeStoreUrl}>Add to Chrome</a>

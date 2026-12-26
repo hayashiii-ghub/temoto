@@ -78,16 +78,5 @@
       },
       "description": "__MSG_commandOpen__"
     }
-  },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "fonts/geist-latin-wght-normal.woff2"
-      ],
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ]
-    }
-  ]
+  }
 }

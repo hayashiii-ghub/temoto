@@ -18,9 +18,6 @@
   let notifiedRates: number[] = [];
   let notifiedSources: string[] = [];
   let stopped = false;
-  let fontRequested = false;
-  let badgeFont: FontFace | null = null;
-  const badgeFontFamily = "temoto Geist Sans";
   const lightScheme = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: light)") : null;
 
   const isActive = (): boolean => {
@@ -42,42 +39,13 @@
     }
   };
   const styleBadge = (badge: HTMLDivElement) => {
-    Object.assign(badge.style, lightScheme?.matches ? {
-      border: "1px solid rgba(32,33,36,.18)",
-      background: "rgba(255,255,255,.9)",
-      color: "rgba(32,33,36,.9)",
-      textShadow: "none",
-    } : {
-      border: "1px solid rgba(232,234,237,.2)",
-      background: "rgba(32,33,36,.8)",
-      color: "rgba(232,234,237,.9)",
-      textShadow: "0 1px 2px rgba(0,0,0,.45)",
-    });
+    Object.assign(badge.style, lightScheme?.matches
+      ? { background: "rgba(255,255,255,.9)", color: "#1f1f1f" }
+      : { background: "rgba(31,31,31,.8)", color: "#e3e3e3" });
   };
   const syncBadgeTheme = () => {
     if (!isActive()) return;
     trackedVideos.forEach(({ badge }) => styleBadge(badge));
-  };
-  const loadBadgeFont = async (): Promise<void> => {
-    if (fontRequested || !isActive()) return;
-    if (typeof FontFace !== "function" || !document.fonts?.add || !document.fonts?.delete) return;
-    fontRequested = true;
-    try {
-      const response = await chrome.runtime.sendMessage({ type: "GET_VIDEO_BADGE_FONT" }) as
-        { ok?: boolean; bytes?: unknown } | undefined;
-      if (!isActive()) return;
-      if (!response?.ok || !Array.isArray(response.bytes) || !response.bytes.length
-        || !response.bytes.every((byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255)) return;
-      // Fetching in the worker keeps page connection policies out of local font loading.
-      const bytes = new Uint8Array(response.bytes).buffer;
-      const face = new FontFace(badgeFontFamily, bytes, { weight: "100 900", style: "normal", display: "swap" });
-      await face.load();
-      if (!isActive()) return;
-      document.fonts.add(face);
-      badgeFont = face;
-    } catch (error) {
-      onNotificationError(error);
-    }
   };
 
   const videos = (): HTMLVideoElement[] => Array.from(document.querySelectorAll("video"));
@@ -165,14 +133,9 @@
       zIndex: "2147483647",
       pointerEvents: "none",
       boxSizing: "border-box",
-      minWidth: "30px",
-      padding: "2px 5px",
-      font: `600 12px/1.2 "${badgeFontFamily}", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`,
-      fontVariantNumeric: "tabular-nums",
-      letterSpacing: "-.01em",
-      textAlign: "center",
-      backdropFilter: "blur(5px)",
-      WebkitBackdropFilter: "blur(5px)",
+      padding: "2px 6px",
+      borderRadius: "4px",
+      font: "500 12px/16px system-ui, sans-serif",
     });
     styleBadge(badge);
     badge.textContent = formatSpeed(video.playbackRate);
@@ -184,7 +147,6 @@
     (document.body || document.documentElement).append(badge);
     trackedVideos.set(video, { badge, onRateChange, onMediaChange });
     positionBadge(video, badge);
-    void loadBadgeFont();
   };
   const removeVideo = (video: HTMLVideoElement) => {
     const tracked = trackedVideos.get(video);
@@ -267,14 +229,6 @@
     if (stopped) return;
     stopped = true;
     lightScheme?.removeEventListener("change", syncBadgeTheme);
-    if (badgeFont) {
-      try {
-        document.fonts.delete(badgeFont);
-      } catch {
-        // Font teardown must not retain stale video listeners or badges.
-      }
-      badgeFont = null;
-    }
     observer.disconnect();
     if (positionFrame !== null) window.cancelAnimationFrame(positionFrame);
     positionFrame = null;

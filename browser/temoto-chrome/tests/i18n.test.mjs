@@ -26,8 +26,6 @@ test("the core manifest resolves its product labels from the sole English catalo
   assert.equal(en.extensionName.message, "temoto");
   assert.match(popup, /<html lang="en">/);
   assert.match(capture, /<html lang="en">/);
-  const badgeFont = manifest.web_accessible_resources?.find((entry) => entry.resources.includes("fonts/geist-latin-wght-normal.woff2"));
-  assert.deepEqual(badgeFont?.matches, ["http://*/*", "https://*/*"]);
 });
 
 test("Japanese query, Chrome and browser languages still produce English controls and errors", () => {
