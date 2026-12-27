@@ -63,7 +63,7 @@ https://github.com/hayashiii-ghub/temoto/blob/main/browser/temoto-chrome/PRIVACY
 
 ## Graphic assets
 
-The screenshots, redrawn on 2026-12-27, show the built popup in its light colors, edge to edge like the website's share image: the sixteen cells of its board are stretched to fill the whole image. Only the colors in Color Picker bring color. They are RGB PNGs without alpha, because JPEG would shift the color whose code is printed.
+The screenshots, redrawn on 2026-12-27, show the built popup in the website demo's browser frame, edge to edge like the website's share image: dark Chrome over a white page, so that the popup stands out. The popup keeps its square shape and its place in all four, so that only its content changes. Only the colors in Color Picker bring color. They are RGB PNGs without alpha, because JPEG would shift the color whose code is printed.
 
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
 - Screenshots, in this order (1280 × 800 PNG): `store/assets/screenshot-1-tools-1280x800.png`, `screenshot-2-color-picker-1280x800.png`, `screenshot-3-screenshot-1280x800.png`, `screenshot-4-video-speed-1280x800.png`. The list of tools comes first because the Store opens on the first image.
