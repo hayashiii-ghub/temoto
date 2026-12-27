@@ -16,7 +16,7 @@ test("the core manifest resolves its product labels from the sole English catalo
     readFile(new URL("capture.html", root), "utf8"),
   ]);
 
-  assert.equal(manifest.version, "1.3.0");
+  assert.equal(manifest.version, "1.4.0");
   assert.equal(manifest.default_locale, "en");
   assert.deepEqual(catalogs, ["en"]);
   for (const label of [manifest.name, manifest.description, manifest.action.default_title, manifest.commands._execute_action.description]) {
@@ -26,8 +26,6 @@ test("the core manifest resolves its product labels from the sole English catalo
   assert.equal(en.extensionName.message, "temoto");
   assert.match(popup, /<html lang="en">/);
   assert.match(capture, /<html lang="en">/);
-  const badgeFont = manifest.web_accessible_resources?.find((entry) => entry.resources.includes("fonts/geist-latin-wght-normal.woff2"));
-  assert.deepEqual(badgeFont?.matches, ["http://*/*", "https://*/*"]);
 });
 
 test("Japanese query, Chrome and browser languages still produce English controls and errors", () => {

@@ -1,6 +1,6 @@
 # Privacy Policy for temoto
 
-Last updated: December 24, 2026
+Last updated: December 26, 2026
 
 This policy applies to temoto 1.2.0 and later. It does not confirm the behavior of earlier Chrome Web Store versions.
 
@@ -45,7 +45,7 @@ temoto does not upload page content, screenshots, colors, or settings to the dev
 - `scripting`: detect/control video and prepare requested captures.
 - `storage`: save picked colors, the recent color history, preferred color format, and the light or dark appearance locally; hold temporary capture coordination metadata in session storage.
 - `clipboardWrite`: copy user-selected color values and screenshots.
-- Website access on HTTP(S) pages: load local Video Speed shortcuts and badges in page frames, enable the limited video bridge on explicitly opted-in top-level pages, and read Chrome's light or dark appearance for the toolbar icon. A bundled font is exposed to these pages only to render the local video badge; no remote font service is used. This access is not used to transmit browsing activity or page content.
+- Website access on HTTP(S) pages: load local Video Speed shortcuts and badges in page frames, enable the limited video bridge on explicitly opted-in top-level pages, and read Chrome's light or dark appearance for the toolbar icon. Through version 1.3.0, a bundled font is exposed to these pages only to render the local video badge; no remote font service is used. This access is not used to transmit browsing activity or page content.
 
 Color picking and screenshots remain user initiated. temoto does not request `webRequest`, `webRequestAuthProvider`, or site-data-clearing access.
 

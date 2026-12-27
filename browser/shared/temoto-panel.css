@@ -1,31 +1,31 @@
-/* The ruled panel shared by the extension and the website's demo.
-   A line belongs to the gap between two neighbours: .rows draws it above, .row and .cols on the left.
-   So lines run edge to edge and never double up. */
+/* temoto is a board of 4 × 4 square cells, shared by the extension and the website's demo.
+   The gaps show the board behind the cells, so lines run edge to edge and never double up.
+   Background and text have the grays of Chrome's settings page. The lines are stronger: Chrome's own would hide the cells. */
 :root {
   color-scheme: light dark;
   --paper: #fff;
   --ink: #202124;
-  --muted: #5f6368;
+  --muted: #444746;
   --faint: #9aa0a6;
-  --line: #bdc1c6;
+  --line: #c7c7c7;
   --fill: #f1f3f4;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #202124;
-    --ink: #e8eaed;
-    --muted: #9aa0a6;
-    --faint: #5f6368;
+    --paper: #292a2d;
+    --ink: #e3e3e3;
+    --muted: #c4c7c5;
+    --faint: #757575;
     --line: #5f6368;
-    --fill: #303134;
+    --fill: #35363a;
   }
 }
 
 .panel {
-  background: var(--paper);
   color: var(--ink);
   font-size: 14px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 20px;
   text-align: left;
   -webkit-font-smoothing: antialiased;
@@ -38,20 +38,35 @@
 :where(.panel button) {
   border: 0;
   border-radius: 0;
-  background: none;
   color: inherit;
   font: inherit;
   text-align: inherit;
   cursor: pointer;
 }
-:where(.panel strong, .panel h2) {
-  font-size: inherit;
-  font-weight: 600;
+.board,
+.bar {
+  gap: 1px;
+  background: var(--line);
 }
-:where(.panel button:enabled:hover, .panel a:hover) {
+.board {
+  position: relative;
+  display: grid;
+  grid-template: repeat(4, 72px) / repeat(4, 72px);
+  width: max-content;
+}
+:where(.board, .bar, .panel [role="group"]) > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+.panel [role="group"] {
+  display: contents;
+}
+:where(.panel button:enabled:hover) {
   background: var(--fill);
 }
-/* Quick saves disable controls for a moment; the delay keeps them from flashing. */
+/* Quick jobs disable their control for a moment; the delay keeps it from flashing. */
 .panel :disabled {
   color: var(--faint);
   cursor: default;
@@ -61,126 +76,141 @@
   outline: 2px solid;
   outline-offset: -2px;
 }
-
-/* Cells */
-.row > *,
-.cols > * {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 44px;
-}
-.rows {
-  display: flex;
-  flex-direction: column;
-}
-.row {
-  display: flex;
-  align-items: stretch;
-  width: 100%;
-}
-.cols {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-}
-.cols > * {
-  justify-content: center;
-}
-.rows > * + * {
-  border-top: 1px solid var(--line);
-}
-.row > * + *,
-.cols > * + * {
-  border-left: 1px solid var(--line);
-}
-.cols > [aria-pressed="true"] {
+.panel [aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
   outline-offset: -4px;
 }
 
-/* Cell contents */
-.row > .icon {
-  box-sizing: content-box;
-  flex: 0 0 44px;
-  justify-content: center;
-}
-/* The mark and the name are one thing, so no line parts them. */
-.brand > .icon + .label {
-  border-left-color: transparent;
-}
-.label {
-  flex: 1;
+/* The right padding puts an icon at the end of a name in the middle of the fourth column. */
+.name {
+  grid-column: span 3;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 0 24px 0 20px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
-.meta,
-.note {
+.name > svg {
+  flex: none;
+}
+.name:has(+ output:not(.rate)) {
+  grid-column: span 2;
+  padding-right: 0;
+}
+.panel strong {
+  font-weight: 600;
+}
+.board > output {
+  color: var(--muted);
+  font-weight: 400;
+}
+.board > .rate {
+  grid-area: span 2 / span 4;
+  color: inherit;
+  font-size: 88px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.board > .long {
+  font-size: 56px;
+}
+.key {
+  gap: 8px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
 }
-.meta {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.note {
-  padding: 12px;
-}
-.note[role="alert"] {
-  background: var(--fill);
+.key:enabled kbd {
   color: var(--ink);
 }
-.display {
-  display: grid;
-  place-content: center;
-  height: 88px;
-  font-size: 56px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
-}
-.keys {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
-}
-.keys kbd {
-  margin-right: 8px;
-  color: var(--ink);
+.key kbd {
   font: inherit;
   font-weight: 600;
 }
-.swatch {
-  height: 88px;
-  forced-color-adjust: none;
+.rate + .key + .key {
+  grid-column: span 2;
 }
-.swatches {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+.tile {
+  grid-area: span 3 / span 2;
+  flex-direction: column;
+  gap: 14px;
 }
-.swatches > * {
+.tile > svg {
+  width: 32px;
+  height: 32px;
+}
+.panel .swatch {
   background: var(--swatch);
   forced-color-adjust: none;
-}
-.swatches > :last-child:not(:nth-child(8)) {
-  border-right: 1px solid var(--line);
 }
 /* Two-tone rings stay visible on every color. */
-.swatches > [aria-pressed="true"] {
-  background: var(--swatch);
+.swatch[aria-pressed="true"] {
   box-shadow:
     inset 0 0 0 2px var(--ink),
     inset 0 0 0 4px var(--paper);
 }
-.swatches > :focus-visible {
+.panel .swatch:focus-visible {
   outline: none;
   box-shadow:
     inset 0 0 0 2px var(--ink),
     inset 0 0 0 4px var(--paper),
     inset 0 0 0 6px var(--ink);
 }
+.note {
+  padding: 14px 20px;
+  background: var(--fill);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+/* In the popup an error lies over the name, so the board keeps its size.
+   Clicks go through to the name, and its focus ring shows around the error. */
+.board > .note {
+  position: absolute;
+  inset: 2px 2px auto;
+  grid-area: 1 / 2 / 2 / -1;
+  justify-content: flex-start;
+  min-height: calc(100% - 4px);
+  padding: 0 22px 0 18px;
+  background: var(--paper);
+  pointer-events: none;
+  text-wrap: balance;
+}
+
+/* The preview has the board's cells in one bar over the image. */
+.capture {
+  display: flex;
+  flex-direction: column;
+}
+.bar {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+:where(.bar, .bar > [role="group"]) > * {
+  min-height: 48px;
+  padding: 0 16px;
+}
+.bar > strong {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.bar small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
 .stage {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
+  padding: 24px;
   background: var(--fill);
 }
 .stage > * {
@@ -188,8 +218,15 @@
   margin-inline: auto;
   outline: 1px solid var(--line);
 }
+.stage > [hidden] {
+  display: none;
+}
 @media (forced-colors: active) {
-  .cols > [aria-pressed="true"] {
+  .board,
+  .bar {
+    background: CanvasText;
+  }
+  .panel [aria-pressed="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

@@ -4,7 +4,7 @@ import { t } from "./i18n.ts";
 
 declare global {
   interface Window {
-    EyeDropper?: new () => { open(): Promise<{ sRGBHex: string }> };
+    EyeDropper: new () => { open(): Promise<{ sRGBHex: string }> };
   }
 }
 
@@ -45,7 +45,7 @@ const previewPage: PageInfo = {
 };
 
 const defaultSettings: ExtensionSettings = {
-  lastColor: "#9974F8",
+  lastColor: "",
   colorHistory: [],
   colorFormat: "hex",
 };
@@ -82,7 +82,7 @@ export function captureFullPage(): Promise<ExtensionResponse> {
 }
 
 export async function getSettings(): Promise<ExtensionSettings> {
-  if (!hasChromeApi()) return defaultSettings;
+  if (!hasChromeApi()) return { ...defaultSettings };
   const raw = await chrome.storage.local.get({ ...defaultSettings }) as Partial<ExtensionSettings>;
   return {
     lastColor: normalizeHexColor(raw.lastColor) || defaultSettings.lastColor,
@@ -92,12 +92,14 @@ export async function getSettings(): Promise<ExtensionSettings> {
 }
 
 export async function saveSettings(settings: Partial<ExtensionSettings>): Promise<void> {
-  if (!hasChromeApi()) return;
+  if (!hasChromeApi()) {
+    Object.assign(defaultSettings, settings);
+    return;
+  }
   await chrome.storage.local.set(settings);
 }
 
 export async function pickColor(): Promise<string> {
-  if (!window.EyeDropper) throw new Error(t("Color Picker is not available in this version of Chrome"));
   const result = await new window.EyeDropper().open();
   const color = result.sRGBHex.toUpperCase();
   return color;

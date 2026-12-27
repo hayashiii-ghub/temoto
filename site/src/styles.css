@@ -18,7 +18,7 @@ html {
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: light-dark(#fff, #202124);
   color: var(--ink);
   font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -47,7 +47,6 @@ a:focus-visible {
   outline-offset: 5px;
 }
 .tagline,
-figcaption,
 .links a {
   color: var(--muted);
 }
@@ -70,39 +69,122 @@ h1 {
 .product {
   margin-top: 48px;
 }
-.launcher {
-  width: min(362px, 100%);
-  border: 1px solid var(--line);
-  outline: 0;
-}
-.launcher ul {
-  list-style: none;
-}
-.launcher .stage {
-  max-height: 213px;
-  padding: 12px;
-}
-.sample-video .label > span {
+.browser {
   position: relative;
-  left: 0;
-  width: 12px;
+  border: 1px solid var(--line);
+}
+/* Chrome's toolbar and the place where it opens temoto, measured in Chrome itself. */
+.toolbar {
+  display: flex;
+  gap: 9px;
+  padding: 6px 9px;
+  border-bottom: 1px solid var(--line);
+  background: light-dark(#fff, #3c3c3c);
+  font-size: 13px;
+  font-weight: 400;
+}
+.address {
+  flex: 1;
+  padding: 7px 16px;
+  border-radius: 17px;
+  background: light-dark(#f2f2f2, #282828);
+  color: light-dark(#474747, #c7c7c7);
+}
+.toolbar > button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  border-radius: 50%;
+}
+.toolbar > button:hover {
+  background: light-dark(#0000000f, #ffffff1a);
+}
+.toolbar > [aria-expanded="true"] {
+  background: light-dark(#0000001f, #ffffff3d);
+}
+.popup {
+  position: absolute;
+  top: 40px;
+  right: 8px;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 5px #0003;
+}
+.page {
+  position: relative;
+  /* Leaves room for the board. */
+  height: 344px;
+  overflow: hidden;
+  padding: 24px;
+  background: light-dark(#fff, #202124);
+}
+.page i {
+  display: block;
+  height: 8px;
+  margin-top: 16px;
+  border-radius: 4px;
+  background: light-dark(#e0e0e0, #444);
+}
+.video + i {
   height: 12px;
-  background: currentColor;
-  animation: play 4s linear infinite alternate;
+  border-radius: 6px;
+}
+.browser > .capture {
+  position: absolute;
+  inset: 47px 0 0;
+}
+.video {
+  position: relative;
+  width: 66%;
+  aspect-ratio: 16 / 9;
+  background: light-dark(#e6e6e6, #121212);
+}
+.video > i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 0;
+  background: light-dark(#c7c7c7, #5f5f5f);
+  transform: scaleX(0.4);
+  transform-origin: 0;
+  animation: play 12s linear -4.8s infinite paused;
+}
+.video > [data-playing="true"] {
+  animation-play-state: running;
 }
 @keyframes play {
+  from {
+    transform: scaleX(0);
+  }
   to {
-    left: calc(100% - 12px);
+    transform: none;
   }
 }
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  background: light-dark(#ffffffe6, #292a2dcc);
+  color: var(--ink);
+  font:
+    500 12px/16px system-ui,
+    sans-serif;
+}
 @media (prefers-reduced-motion: reduce) {
-  .sample-video .label > span {
+  .video > i {
     animation: none;
   }
 }
-figcaption {
-  margin-top: 16px;
-  font-size: 13px;
+.browser .stage {
+  padding: 16px;
+}
+.bar > *,
+.bar > [role="group"] > * {
+  padding: 0 12px;
+}
+.bar > a:hover {
+  background: var(--fill);
 }
 .links {
   display: flex;
@@ -118,7 +200,21 @@ figcaption {
 .links a:hover {
   color: var(--ink);
 }
+@media (max-width: 359px) {
+  .popup {
+    grid-template: repeat(4, 60px) / repeat(4, 60px);
+  }
+}
 @media (max-width: 640px) {
+  .bar > span,
+  .bar > strong {
+    display: none;
+  }
+  .bar > *,
+  .bar > [role="group"] > * {
+    flex: 1 1 auto;
+    padding: 0 4px;
+  }
   main {
     margin: 42px auto 56px;
   }

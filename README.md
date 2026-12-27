@@ -6,7 +6,9 @@ A Chrome extension with Color Picker, Screenshot, and Video Speed.
 - [Install from Chrome Web Store](https://chromewebstore.google.com/detail/temoto-for-chrome/gcncgknjklghkoeiapcbdghodepnllid)
 - [Privacy policy](browser/temoto-chrome/PRIVACY.md)
 
-Open temoto from Chrome's toolbar and choose a tool. The toolbar icon switches with Chrome's light or dark appearance, read from open web pages. Until one has loaded, it is a gray outline that suits both. With a Chrome Web Store theme it may not match the toolbar, but it stays visible.
+Open temoto from Chrome's toolbar. A tool's name opens it, and the icon beside the name does its most common job at once: pick a color, capture the visible area, or switch between 1× and 1.5×. A picked color is copied, and Esc cancels the pick. On pages with a video, keys also work while temoto is closed: S and D change the speed by 0.25, and G switches between 1× and 1.5×.
+
+The toolbar icon switches with Chrome's light or dark appearance, read from open web pages. Until one has loaded, it is a gray outline that suits both. With a Chrome Web Store theme it may not match the toolbar, but it stays visible.
 
 ## Development
 

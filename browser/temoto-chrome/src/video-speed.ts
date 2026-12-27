@@ -1,6 +1,5 @@
 export const MIN_PLAYBACK_SPEED = 0.25;
 export const MAX_PLAYBACK_SPEED = 5;
-export const SPEED_PRESETS = [0.5, 1, 1.5, 2] as const;
 
 export function clampPlaybackSpeed(value: unknown): number {
   const numericValue = Number(value);

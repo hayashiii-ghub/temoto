@@ -10,38 +10,11 @@
 
 body {
   margin: 0;
-  background: var(--paper);
-  font-family: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Geist Variable", system-ui, sans-serif;
 }
 body[data-surface="popup"] {
-  width: 360px;
+  width: max-content;
 }
-
 .capture {
   height: 100vh;
-}
-.capture .cols > * {
-  padding-inline: 16px;
-}
-.capture .stage {
-  flex: 1;
-  min-height: 0;
-  padding: 24px;
-}
-.stage > [hidden] {
-  display: none;
-}
-@media (max-width: 640px) {
-  .capture > .row {
-    flex-wrap: wrap;
-  }
-  .capture > .row > .cols {
-    order: 1;
-    flex: 0 0 100%;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-  .capture .cols > * {
-    padding-inline: 4px;
-  }
 }

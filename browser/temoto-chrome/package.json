@@ -1,6 +1,6 @@
 {
   "name": "temoto-chrome",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "packageManager": "bun@1.4.5",
   "type": "module",
@@ -16,7 +16,6 @@
     "store:artwork": "bun run build && node store/artwork/render.mjs"
   },
   "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

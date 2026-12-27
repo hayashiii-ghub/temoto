@@ -23,8 +23,7 @@ function fixture(t) {
     "package.json": `${JSON.stringify({ version })}\n`,
     "dist/client/manifest.json": `${JSON.stringify(manifest, null, 2)}\n`,
     "dist/client/index.html": "<!doctype html><title>Packaging fixture</title>\n",
-    "dist/client/fonts/geist-latin-wght-normal.woff2": Buffer.from("fixture font bytes"),
-    "dist/client/fonts/LICENSE-Geist.txt": "Fixture font license must remain bundled.\n",
+    "dist/client/assets/popup.js": "// Nested build files must remain bundled.\n",
   };
   for (const size of [16, 24, 32, 48, 128]) {
     files[`dist/client/icons/icon-${size}.png`] = Buffer.from(`stale built icon ${size}`);
@@ -115,9 +114,7 @@ test("publishes a valid keyless archive with canonical icons without modifying s
   const manifest = JSON.parse(archiveMember(archive, "manifest.json").toString());
   assert.equal(manifest.version, version);
   assert.equal("key" in manifest, false);
-  for (const name of ["fonts/geist-latin-wght-normal.woff2", "fonts/LICENSE-Geist.txt"]) {
-    assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "dist/client", name)));
-  }
+  assert.deepEqual(archiveMember(archive, "assets/popup.js"), readFileSync(join(root, "dist/client/assets/popup.js")));
   for (const size of [16, 24, 32, 48, 128]) {
     const name = `icons/icon-${size}.png`;
     assert.deepEqual(archiveMember(archive, name), readFileSync(join(root, "public", name)));

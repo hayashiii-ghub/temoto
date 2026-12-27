@@ -16,9 +16,8 @@ function createPageWorker({
   frames = [{ frameId: 0, url: "https://page.test/watch", title: "Watch", rates: [] }],
   failure = null,
   failAt = 1,
-  fetchResource = async () => { throw new Error("Unexpected fetch"); },
 } = {}) {
-  const calls = { queries: 0, scripts: [], messages: [], storage: 0, fetches: [] };
+  const calls = { queries: 0, scripts: [], messages: [], storage: 0 };
   let messageListener;
   const chrome = {
     tabs: {
@@ -56,10 +55,6 @@ function createPageWorker({
   };
   const context = {
     chrome, Error, URL, startToolbarIconSync() {},
-    async fetch(url) {
-      calls.fetches.push(url);
-      return fetchResource(url);
-    },
     withCaptureLock: (operation) => operation(),
   };
   vm.runInNewContext(`${workerSource}\nglobalThis.pageMessage = handleMessage;`, context);
@@ -76,59 +71,6 @@ function createPageWorker({
     },
   };
 }
-
-test("GET_VIDEO_BADGE_FONT returns the fixed bundled font as JSON-safe bytes", async () => {
-  const bytes = [0, 1, 127, 128, 254, 255];
-  for (const url of ["http://page.test/watch", "https://page.test/watch"]) {
-    const worker = createPageWorker({
-      fetchResource: async () => ({ ok: true, async arrayBuffer() { return Uint8Array.from(bytes).buffer; } }),
-    });
-    const response = await worker.runtimeMessage({
-      type: "GET_VIDEO_BADGE_FONT", url: "https://other.test/private", path: "../manifest.json",
-    }, { id: "temoto", tab: { id: 0 }, url });
-    assert.deepEqual(response, { ok: true, bytes });
-    assert.deepEqual(Array.from(new Uint8Array(response.bytes)), bytes);
-    assert.deepEqual(worker.calls.fetches, ["chrome-extension://temoto/fonts/geist-latin-wght-normal.woff2"]);
-    assert.equal(worker.calls.queries, 0);
-    assert.equal(worker.calls.scripts.length, 0);
-    assert.equal(worker.calls.storage, 0);
-  }
-});
-
-test("GET_VIDEO_BADGE_FONT rejects untrusted senders before fetching", async () => {
-  const trusted = { id: "temoto", tab: { id: 7 }, url: "https://page.test/watch" };
-  for (const sender of [
-    { ...trusted, id: "other" },
-    { ...trusted, tab: undefined },
-    { ...trusted, tab: {} },
-    { ...trusted, url: "chrome-extension://temoto/index.html" },
-    { ...trusted, url: undefined },
-  ]) {
-    const worker = createPageWorker();
-    const response = await worker.runtimeMessage({ type: "GET_VIDEO_BADGE_FONT" }, sender);
-    assert.equal(response.ok, false);
-    assert.equal(typeof response.error, "string");
-    assert.ok(response.error.length > 0);
-    assert.deepEqual(worker.calls.fetches, []);
-  }
-});
-
-test("GET_VIDEO_BADGE_FONT reports HTTP and network failures through the runtime listener", async () => {
-  for (const fetchResource of [
-    async () => ({ ok: false }),
-    async () => { throw new Error("Font fetch failed"); },
-  ]) {
-    const worker = createPageWorker({ fetchResource });
-    const response = await worker.runtimeMessage({ type: "GET_VIDEO_BADGE_FONT" }, {
-      id: "temoto", tab: { id: 7 }, url: "https://page.test/watch",
-    });
-    assert.equal(response.ok, false);
-    assert.equal(typeof response.error, "string");
-    assert.ok(response.error.length > 0);
-    assert.equal(response.bytes, undefined);
-    assert.deepEqual(worker.calls.fetches, ["chrome-extension://temoto/fonts/geist-latin-wght-normal.woff2"]);
-  }
-});
 
 test("popup, WebMCP and shortcut speed commands preserve hundredths and share bounds", async () => {
   const sender = { id: "temoto", tab: { id: 7 }, url: "https://page.test/watch" };
