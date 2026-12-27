@@ -1,6 +1,6 @@
 # Chrome Web Store submission copy
 
-This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.4.0**, which has **not been submitted** yet. Version **1.3.0** is live with [the copy at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/blob/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/listing.md).
+This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.4.0**, submitted on 2026-12-27 and **in review**. Version **1.3.0** is live with [the copy at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/blob/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/listing.md).
 
 Item ID: `gcncgknjklghkoeiapcbdghodepnllid`
 
@@ -93,7 +93,7 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 - 2026-12-27: set version **1.4.0** in `package.json`, the source manifest and the version test. `bun run test` passed 103 tests, and `bun run package` verified the build.
 - Store ZIP: `release/temoto-v1.4.0.zip`, **135,827 bytes**, SHA-256 `ae24b7188c7d5a78c29775faef58fa0ab3f5029e92e8c4b1695dfaac96bde8bc`. Its manifest is 1.4.0 without `key` and asks for the same four permissions as 1.3.0; every other file matches the build. The unpacked ZIP passed 18 popup, shortcut, badge and capture checks in Chromium, in light and in dark.
 - 2026-12-27: the owner had this design in Chrome as a trial and approved the release.
-- To submit: upload the ZIP, the four screenshots and the promo tile, and replace the website-access justification, which no longer mentions the badge font. The other texts and the Store icon are the same as in 1.3.0. Keep the dashboard settings listed under 1.3.0.
+- 2026-12-27, 22:56 JST: submitted for review with the ZIP, the four screenshots, the promo tile and a new website-access justification, which no longer mentions the badge font. The other texts, the Store icon and the dashboard settings are the same as in 1.3.0, so it becomes public automatically once approved.
 
 ## 1.3.0 release record
 
