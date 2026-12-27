@@ -94,48 +94,18 @@
   width: 320px;
 }
 
-/* The parts of Chrome's own side panels: a large preview, a segmented button and filled buttons. */
+/* The parts of Chrome's own side panels: filled tiles and a segmented button. */
 .body {
   display: grid;
   gap: 12px;
   padding: 16px;
 }
-/* As tall in every tool, so the row below stays put when another tool opens. */
-.swatch,
 .tiles > button,
 .stepper {
   display: grid;
   height: 88px;
   border-radius: 12px;
-  background-color: var(--swatch, var(--hover));
-}
-.swatch {
-  place-items: center;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
-  forced-color-adjust: none;
-}
-.swatch:focus-visible {
-  outline-offset: 2px;
-}
-.swatch > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 16px 0 12px;
-  border-radius: 18px;
-  font-weight: 500;
-}
-.swatch[style] > span {
-  background-color: var(--paper);
-}
-/* The color stays true under the pointer. */
-.swatch:hover,
-.dot:hover {
-  background-image: none;
-}
-.swatch:hover > span {
-  background-image: linear-gradient(var(--hover) 0 0);
+  background-color: var(--hover);
 }
 .segments {
   display: grid;
@@ -160,12 +130,19 @@
 .value {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
   height: 40px;
-  padding: 0 10px 0 16px;
+  padding: 0 10px;
   border-radius: 8px;
   background-color: var(--hover);
   font-size: 14px;
+}
+.value > .dot {
+  width: 20px;
+  height: 20px;
+}
+.value > svg {
+  margin-left: auto;
 }
 .dots {
   display: grid;
@@ -179,6 +156,10 @@
   outline-offset: -1px;
   background-color: var(--swatch);
   forced-color-adjust: none;
+}
+/* The color stays true under the pointer. */
+.dot:hover {
+  background-image: none;
 }
 .dot[aria-pressed="true"] {
   box-shadow:
@@ -196,11 +177,11 @@
   justify-items: center;
   font-weight: 500;
 }
-/* − and + stand above the first and the last preset. */
 .stepper {
   grid-template-columns: 76px 1fr 76px;
 }
-.stepper > * {
+.stepper > *,
+.stepper > div > button {
   display: grid;
   grid-template-rows: 44px 18px;
   gap: 2px;
@@ -232,9 +213,18 @@
   font: 500 11px/18px system-ui, sans-serif;
   text-align: center;
 }
+/* The button covers the number without containing it, because screen readers skip what is inside a button. */
+.stepper > div {
+  position: relative;
+}
+.stepper > div > button {
+  position: absolute;
+  inset: 0;
+}
 /* Keeps G level with S and D in every font. */
-.stepper > div > small {
+.stepper button > small {
   display: flex;
+  grid-row: 2;
   align-items: center;
   gap: 6px;
 }

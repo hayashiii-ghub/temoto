@@ -8,11 +8,11 @@ const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const extension = join(repo, "browser/temoto-chrome/dist/client");
 const website = join(repo, "site/.cloudflare/output/v1/workers/default/assets");
 const assets = "browser/temoto-chrome/store/assets";
-// Just large enough for the tallest tool, and the same for all three, so that only the popup changes from one to the next.
-const store = { width: 592, height: 370, scale: 1280 / 592 };
+// Just large enough for the tallest tool, and the same for all four, so that only the popup changes from one to the next.
+const store = { width: 432, height: 270, scale: 1280 / 432 };
 const images = [
   { file: "site/public/og-temoto.png", width: 240, height: 126, scale: 5, css: ".page > * { visibility: hidden }" },
-  { file: `${assets}/screenshot-1-tools-1280x800.png`, width: 376, height: 235, scale: 1280 / 376 },
+  { file: `${assets}/screenshot-1-tools-1280x800.png`, ...store },
   { file: `${assets}/screenshot-2-color-picker-1280x800.png`, ...store, tool: "Color Picker" },
   { file: `${assets}/screenshot-3-screenshot-1280x800.png`, ...store, tool: "Screenshot" },
   { file: `${assets}/screenshot-4-video-speed-1280x800.png`, ...store, tool: "Video Speed" },

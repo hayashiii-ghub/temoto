@@ -19,7 +19,7 @@ import type {
 } from "./extension-api.ts";
 import { planFullPageFrames } from "./capture-plan.ts";
 import { isPageToolAvailable } from "./url-utils.ts";
-import { MAX_PLAYBACK_SPEED, MIN_PLAYBACK_SPEED, speedFromShortcut, SPEED_PRESETS } from "./video-speed.ts";
+import { MAX_PLAYBACK_SPEED, MIN_PLAYBACK_SPEED, speedFromShortcut } from "./video-speed.ts";
 import { formatColor, addColorToHistory } from "./color-utils.ts";
 import type { ColorFormat } from "./color-utils.ts";
 import { localizeError, t } from "./i18n.ts";
@@ -46,7 +46,7 @@ function IconButton({ icon: Icon, label, children, ...button }: { icon: IconType
   );
 }
 
-function Segments<Value extends string | number>({ label, value, options, onChange }: {
+function Segments<Value extends string>({ label, value, options, onChange }: {
   label: string;
   value: Value;
   options: ReadonlyArray<readonly [value: Value, text: string]>;
@@ -60,16 +60,16 @@ function Segments<Value extends string | number>({ label, value, options, onChan
 }
 
 function SpeedPanel({ speed, onChange }: { speed: number; onChange: (speed: number) => void }) {
-  const step = (key: "s" | "d") => onChange(speedFromShortcut(key, speed) ?? speed);
+  const press = (key: "s" | "g" | "d") => onChange(speedFromShortcut(key, speed) ?? speed);
   return (
-    <>
-      <div className="stepper">
-        <IconButton icon={Remove} label={t("Slower by 0.25 (S)")} disabled={speed <= MIN_PLAYBACK_SPEED} onClick={() => step("s")}><kbd>S</kbd></IconButton>
-        <div><output>{speed}<small>×</small></output><small><kbd>G</kbd>1 ↔ 1.5×</small></div>
-        <IconButton icon={Add} label={t("Faster by 0.25 (D)")} disabled={speed >= MAX_PLAYBACK_SPEED} onClick={() => step("d")}><kbd>D</kbd></IconButton>
+    <div className="stepper">
+      <IconButton icon={Remove} label={t("Slower by 0.25 (S)")} disabled={speed <= MIN_PLAYBACK_SPEED} onClick={() => press("s")}><kbd>S</kbd></IconButton>
+      <div>
+        <output>{speed}<small>×</small></output>
+        <button type="button" aria-label={t("Switch between 1× and 1.5× (G)")} title={t("Switch between 1× and 1.5× (G)")} onClick={() => press("g")}><small><kbd>G</kbd>1 ↔ 1.5×</small></button>
       </div>
-      <Segments label={t("Playback speed")} value={speed} options={SPEED_PRESETS.map((value) => [value, `${value}×`])} onChange={onChange} />
-    </>
+      <IconButton icon={Add} label={t("Faster by 0.25 (D)")} disabled={speed >= MAX_PLAYBACK_SPEED} onClick={() => press("d")}><kbd>D</kbd></IconButton>
+    </div>
   );
 }
 
@@ -100,24 +100,16 @@ function ScreenshotPanel({ begin }: { begin: () => Report }) {
 
 const swatch = (color: string) => ({ "--swatch": color }) as CSSProperties;
 
-function ColorPanel({ settings: { lastColor, colorHistory, colorFormat }, onPick, onChange, onCopy }: {
+function ColorPanel({ settings: { lastColor, colorHistory, colorFormat }, onChange, onCopy }: {
   settings: ExtensionSettings;
-  onPick: () => void;
   onChange: (settings: Partial<ExtensionSettings>) => void;
   onCopy: () => void;
 }) {
   const value = formatColor(lastColor, colorFormat);
   return (
     <>
-      <button className="swatch" type="button" style={lastColor ? swatch(lastColor) : undefined} onClick={onPick}>
-        <span><Eyedropper />{t("Pick a color")}</span>
-      </button>
-      {lastColor && (
-        <>
-          <Segments label={t("Color format")} value={colorFormat} options={[["hex", "HEX"], ["rgb", "RGB"], ["hsl", "HSL"]]} onChange={(format) => onChange({ colorFormat: format })} />
-          <button className="value" type="button" aria-label={t("Copy {value}", { value })} onClick={onCopy}>{value}<Copy /></button>
-        </>
-      )}
+      <button className="value" type="button" aria-label={t("Copy {value}", { value })} onClick={onCopy}><span className="dot" style={swatch(lastColor)} />{value}<Copy /></button>
+      <Segments label={t("Color format")} value={colorFormat} options={[["hex", "HEX"], ["rgb", "RGB"], ["hsl", "HSL"]]} onChange={(format) => onChange({ colorFormat: format })} />
       {colorHistory.length > 1 && (
         <div className="dots" role="group" aria-label={t("Recent colors")}>
           {colorHistory.map((color) => (
@@ -250,10 +242,13 @@ function PopupApp() {
   const pick = async () => {
     if (picking.current) return;
     picking.current = true;
+    openTool("color");
     const report = begin();
     try {
+      // The eyedropper can read the screen just once, as it opens, so the recent colors have to be there by then.
+      await new Promise((resolve) => setTimeout(resolve, 100));
       const lastColor = await pickColor();
-      // The button can be pressed before the saved colors have loaded, so they are read here.
+      // The icon can be pressed before the saved colors have loaded, so they are read here.
       const saved = await getSettings();
       const next = { ...saved, lastColor, colorHistory: addColorToHistory(saved.colorHistory, lastColor) };
       setSettings(next);
@@ -271,8 +266,8 @@ function PopupApp() {
     if (!isPageToolAvailable(id, page)) return t("unavailable on this page");
     return id === "speed" && !page.videoCount ? t("no video on this page") : "";
   };
-  // The last video can disappear while its tool is open.
-  const shown = activeTool === "speed" && !page.videoCount ? null : activeTool;
+  // A tool with nothing to show stays closed.
+  const shown = (activeTool === "color" && !settings.lastColor) || (activeTool === "speed" && !page.videoCount) ? null : activeTool;
 
   return (
     <main className="panel">
@@ -280,13 +275,13 @@ function PopupApp() {
         {shown && <strong>{TOOLS.find(({ id }) => id === shown)?.label}</strong>}
         {TOOLS.map(({ id, label, icon }) => {
           const reason = unavailable(id);
-          return <IconButton key={id} icon={icon} label={label} title={reason ? `${label}: ${reason}` : label} aria-expanded={shown === id} disabled={Boolean(reason)} onClick={() => openTool(shown === id ? null : id)} />;
+          return <IconButton key={id} icon={icon} label={label} title={reason ? `${label}: ${reason}` : label} aria-expanded={shown === id} disabled={Boolean(reason)} onClick={() => id === "color" ? pick() : openTool(shown === id ? null : id)} />;
         })}
       </nav>
       {error && <p className="note" role="alert">{error}</p>}
       {shown && (
         <div className="body">
-          {shown === "color" && <ColorPanel settings={settings} onPick={pick} onChange={changeSettings} onCopy={copy} />}
+          {shown === "color" && <ColorPanel settings={settings} onChange={changeSettings} onCopy={copy} />}
           {shown === "screenshot" && <ScreenshotPanel begin={begin} />}
           {shown === "speed" && <SpeedPanel speed={page.playbackRate} onChange={updateSpeed} />}
         </div>

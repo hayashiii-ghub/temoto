@@ -7,7 +7,6 @@ import {
 import {
   MAX_PLAYBACK_SPEED,
   MIN_PLAYBACK_SPEED,
-  SPEED_PRESETS,
   speedFromShortcut,
 } from "../../../browser/temoto-chrome/src/video-speed.ts";
 
@@ -53,7 +52,7 @@ function IconButton({
   );
 }
 
-function Segments<Value extends string | number>({
+function Segments<Value extends string>({
   label,
   value,
   options,
@@ -168,12 +167,13 @@ export function Demo() {
   const step = (key: string) => setSpeed((current) => speedFromShortcut(key, current) ?? current);
 
   async function pick() {
-    setError("");
+    // Without Chrome's eyedropper there are only the samples to open and close.
+    if (!window.EyeDropper) return show(tool === "color" ? null : "color");
+    show("color");
     try {
-      // Browsers without Chrome's eyedropper move on to the next sample.
-      const picked = window.EyeDropper
-        ? (await new window.EyeDropper().open()).sRGBHex.toUpperCase()
-        : samples[(samples.indexOf(color) + 1) % samples.length];
+      // The eyedropper can read the screen just once, as it opens, so the recent colors have to be there by then.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const picked = (await new window.EyeDropper().open()).sRGBHex.toUpperCase();
       setColor(picked);
       setRecent((colors) => addColorToHistory(colors, picked));
     } catch {
@@ -282,7 +282,7 @@ export function Demo() {
                 icon={icon}
                 label={label}
                 aria-expanded={tool === id}
-                onClick={() => show(tool === id ? null : id)}
+                onClick={() => (id === "color" ? void pick() : show(tool === id ? null : id))}
               />
             ))}
           </div>
@@ -294,15 +294,14 @@ export function Demo() {
           {tool === "color" && (
             <div className="body">
               <button
-                className="swatch"
+                className="value"
                 type="button"
-                style={swatch(color)}
-                onClick={() => void pick()}
+                aria-label={`Copy ${value}`}
+                onClick={() => void copyColor()}
               >
-                <span>
-                  <Icon name="eyedropper" />
-                  Pick a color
-                </span>
+                <span className="dot" style={swatch(color)} />
+                {value}
+                <Icon name="copy" />
               </button>
               <Segments
                 label="Color format"
@@ -314,15 +313,6 @@ export function Demo() {
                 ]}
                 onChange={setFormat}
               />
-              <button
-                className="value"
-                type="button"
-                aria-label={`Copy ${value}`}
-                onClick={() => void copyColor()}
-              >
-                {value}
-                <Icon name="copy" />
-              </button>
               <div className="dots" role="group" aria-label="Recent colors">
                 {recent.map((item) => (
                   <button
@@ -369,9 +359,16 @@ export function Demo() {
                     {speed}
                     <small>×</small>
                   </output>
-                  <small>
-                    <kbd>G</kbd>1 ↔ 1.5×
-                  </small>
+                  <button
+                    type="button"
+                    aria-label="Switch between 1× and 1.5× (G)"
+                    title="Switch between 1× and 1.5× (G)"
+                    onClick={() => step("g")}
+                  >
+                    <small>
+                      <kbd>G</kbd>1 ↔ 1.5×
+                    </small>
+                  </button>
                 </div>
                 <IconButton
                   icon="add"
@@ -382,12 +379,6 @@ export function Demo() {
                   <kbd>D</kbd>
                 </IconButton>
               </div>
-              <Segments
-                label="Playback speed"
-                value={speed}
-                options={SPEED_PRESETS.map((preset) => [preset, `${preset}×`])}
-                onChange={setSpeed}
-              />
             </div>
           )}
         </div>

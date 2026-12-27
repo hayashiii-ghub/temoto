@@ -98,8 +98,8 @@ h1 {
 }
 .page {
   position: relative;
-  /* Leaves room for the tallest tool, Color Picker. */
-  height: 336px;
+  /* Leaves room for the tallest tool, Color Picker, and an error above it. */
+  height: 296px;
   overflow: hidden;
   padding: 24px;
   background: var(--paper);
