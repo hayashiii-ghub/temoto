@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <title>temoto promo tile</title>
 <style>
-/* The Store asks for the brand here, without text: the mark and the three tools in the board's dark colors. */
-body { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; height: 100vh; margin: 0; background: #5f6368; color: #e3e3e3; }
+/* The Store asks for the brand here, not for a screenshot: the mark and the name over the three tools, in the board's dark colors. */
+@font-face { font-family: Geist; src: url("/site/public/brand/Geist-Variable.woff2"); font-weight: 100 900; }
+body { display: grid; grid-template: 1fr 1fr / 1fr 1fr 1fr; gap: 2px; height: 100vh; margin: 0; background: #5f6368; color: #e3e3e3; }
 div { display: grid; place-items: center; background: #292a2d; }
-svg { width: 72px; height: 72px; fill: currentColor; }
+.name { grid-column: span 2; justify-items: start; padding: 0 0 6px 36px; font: 600 60px/1 Geist; letter-spacing: -0.03em; text-rendering: geometricPrecision; }
+svg { width: 64px; height: 64px; fill: currentColor; }
 </style>
 </head>
 <body>
 <div><svg><use href="/site/public/tools/icons.svg#mark"/></svg></div>
+<div class="name">temoto</div>
 <div><svg><use href="/site/public/tools/icons.svg#eyedropper"/></svg></div>
 <div><svg><use href="/site/public/tools/icons.svg#camera"/></svg></div>
 <div><svg><use href="/site/public/tools/icons.svg#speed"/></svg></div>

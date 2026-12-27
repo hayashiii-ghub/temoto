@@ -67,7 +67,7 @@ The screenshots, redrawn on 2026-12-27, show the built popup in the website demo
 
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
 - Screenshots, in this order (1280 × 800 PNG): `store/assets/screenshot-1-tools-1280x800.png`, `screenshot-2-color-picker-1280x800.png`, `screenshot-3-screenshot-1280x800.png`, `screenshot-4-video-speed-1280x800.png`. The list of tools comes first because the Store opens on the first image.
-- Small promo tile: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the mark and the three tool icons in four dark cells, because the Store asks for the brand here instead of a screenshot or text.
+- Small promo tile: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the brand, as the Store asks: the mark and the name over the three tool icons, in dark, nearly square cells.
 - Live with 1.3.0: the files of the same names [at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/tree/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/assets).
 
 ## Reviewer test instructions
