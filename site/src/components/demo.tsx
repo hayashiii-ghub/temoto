@@ -189,7 +189,6 @@ export function Demo() {
     }
   }
   async function copyColor() {
-    setError("");
     try {
       await navigator.clipboard.writeText(value);
     } catch {
@@ -197,7 +196,6 @@ export function Demo() {
     }
   }
   async function take(fullPage: boolean) {
-    setError("");
     setLastTool("screenshot");
     try {
       const canvas = document.createElement("canvas");
@@ -277,7 +275,7 @@ export function Demo() {
       </div>
       {capture && <Preview capture={capture} onClose={() => setCapture(null)} />}
       {open && !capture && (
-        <div className="board popup">
+        <div className="board popup" onClickCapture={() => setError("")}>
           {tool ? (
             <Cell label="Back to tools" autoFocus onClick={() => show(null)}>
               <Icon name="arrow-left" />

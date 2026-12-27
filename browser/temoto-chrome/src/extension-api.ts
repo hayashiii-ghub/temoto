@@ -4,7 +4,7 @@ import { t } from "./i18n.ts";
 
 declare global {
   interface Window {
-    EyeDropper?: new () => { open(): Promise<{ sRGBHex: string }> };
+    EyeDropper: new () => { open(): Promise<{ sRGBHex: string }> };
   }
 }
 
@@ -100,7 +100,6 @@ export async function saveSettings(settings: Partial<ExtensionSettings>): Promis
 }
 
 export async function pickColor(): Promise<string> {
-  if (!window.EyeDropper) throw new Error(t("Color Picker is not available in this version of Chrome"));
   const result = await new window.EyeDropper().open();
   const color = result.sRGBHex.toUpperCase();
   return color;

@@ -49,6 +49,7 @@
   background: var(--line);
 }
 .board {
+  position: relative;
   display: grid;
   grid-template: repeat(4, 72px) / repeat(4, 72px);
   width: max-content;
@@ -158,11 +159,23 @@
     inset 0 0 0 6px var(--ink);
 }
 .note {
-  grid-column: 1 / -1;
-  justify-content: flex-start;
   padding: 14px 20px;
   background: var(--fill);
   font-weight: 400;
+  overflow-wrap: anywhere;
+}
+/* In the popup an error lies over the name, so the board keeps its size.
+   Clicks go through to the name, and its focus ring shows around the error. */
+.board > .note {
+  position: absolute;
+  inset: 2px 2px auto;
+  grid-area: 1 / 2 / 2 / -1;
+  justify-content: flex-start;
+  min-height: calc(100% - 4px);
+  padding: 0 22px 0 18px;
+  background: var(--paper);
+  pointer-events: none;
+  text-wrap: balance;
 }
 
 /* The preview has the board's cells in one bar over the image. */

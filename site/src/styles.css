@@ -112,7 +112,7 @@ h1 {
 }
 .page {
   position: relative;
-  /* Leaves room for the board and an error below it. */
+  /* Leaves room for the board. */
   height: 344px;
   overflow: hidden;
   padding: 24px;
