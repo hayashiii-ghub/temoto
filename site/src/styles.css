@@ -98,7 +98,8 @@ h1 {
 }
 .page {
   position: relative;
-  aspect-ratio: 5 / 3;
+  /* Leaves room for the tallest tool, Color Picker. */
+  height: 336px;
   overflow: hidden;
   padding: 24px;
   background: var(--paper);
@@ -196,17 +197,19 @@ figcaption {
   color: var(--ink);
 }
 @media (max-width: 640px) {
-  .browser strong {
+  .capture strong,
+  .capture small {
     display: none;
   }
   .capture > .line {
     padding-right: 9px;
   }
-  .capture > .line > small {
+  .capture .segments {
     margin-left: 0;
+    margin-right: auto;
   }
-  .capture .choice {
-    margin: 0;
+  .popup > .tools ~ * {
+    width: min(320px, 100vw - 68px);
   }
   main {
     margin: 42px auto 56px;

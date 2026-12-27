@@ -31,9 +31,9 @@ const samples = ["#4285F4", "#EA4335", "#FBBC04", "#34A853"];
 const text = [44, 66, 62, 36, 0, 62, 66, 58, 65, 24, 0, 66, 61, 64, 48, 0, 60, 66, 63, 30];
 const swatch = (color: string) => ({ "--swatch": color }) as CSSProperties;
 
-function Icon({ name, size = 20 }: { name: string; size?: number }) {
+function Icon({ name }: { name: string }) {
   return (
-    <svg width={size} height={size} fill="currentColor" aria-hidden="true">
+    <svg width="20" height="20" fill="currentColor" aria-hidden="true">
       <use href={`/tools/icons.svg#${name}`} />
     </svg>
   );
@@ -42,47 +42,46 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
 function IconButton({
   icon,
   label,
+  children,
   ...button
 }: { icon: string; label: string } & ComponentProps<"button">) {
   return (
     <button className="icon" type="button" aria-label={label} title={label} {...button}>
       <Icon name={icon} />
+      {children}
     </button>
   );
 }
 
-function Choice({
+function Segments<Value extends string | number>({
   label,
   value,
   options,
   onChange,
 }: {
   label: string;
-  value: string;
-  options: string[][];
-  onChange: (value: string) => void;
+  value: Value;
+  options: ReadonlyArray<readonly [value: Value, text: string]>;
+  onChange: (value: Value) => void;
 }) {
   return (
-    <span className="choice">
-      <select
-        aria-label={label}
-        title={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map(([option, text]) => (
-          <option key={option} value={option}>
-            {text}
-          </option>
-        ))}
-      </select>
-      <Icon name="unfold-more" size={16} />
-    </span>
+    <div className="segments" role="group" aria-label={label}>
+      {options.map(([option, text]) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === value}
+          onClick={() => onChange(option)}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
   );
 }
 
 function Preview({ capture, onClose }: { capture: Capture; onClose: () => void }) {
-  const [zoom, setZoom] = useState("fit");
+  const [zoom, setZoom] = useState<"fit" | "actual">("fit");
   const [error, setError] = useState("");
   const size = `${capture.width} × ${capture.height} px`;
   async function copy() {
@@ -98,7 +97,7 @@ function Preview({ capture, onClose }: { capture: Capture; onClose: () => void }
       <div className="line">
         <strong>Screenshot</strong>
         <small>{size}</small>
-        <Choice
+        <Segments
           label="Zoom"
           value={zoom}
           options={[
@@ -148,7 +147,7 @@ export function Demo() {
   const [capture, setCapture] = useState<Capture | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const screenshotButton = useRef<HTMLButtonElement>(null);
-  const speeds = [...new Set([...SPEED_PRESETS, speed])].sort((a, b) => a - b);
+  const value = formatColor(color, format);
 
   useEffect(
     () => () => {
@@ -169,12 +168,12 @@ export function Demo() {
   const step = (key: string) => setSpeed((current) => speedFromShortcut(key, current) ?? current);
 
   async function pick() {
-    show("color");
-    if (!window.EyeDropper) return;
-    // The eyedropper reads the screen as it was when it opened, so the popup's colors have to be there first.
-    await new Promise((done) => setTimeout(done, 100));
+    setError("");
     try {
-      const picked = (await new window.EyeDropper().open()).sRGBHex.toUpperCase();
+      // Browsers without Chrome's eyedropper move on to the next sample.
+      const picked = window.EyeDropper
+        ? (await new window.EyeDropper().open()).sRGBHex.toUpperCase()
+        : samples[(samples.indexOf(color) + 1) % samples.length];
       setColor(picked);
       setRecent((colors) => addColorToHistory(colors, picked));
     } catch {
@@ -184,7 +183,7 @@ export function Demo() {
   async function copyColor() {
     setError("");
     try {
-      await navigator.clipboard.writeText(formatColor(color, format));
+      await navigator.clipboard.writeText(value);
     } catch {
       setError("Could not copy. Please try again.");
     }
@@ -275,6 +274,7 @@ export function Demo() {
       {open && !capture && (
         <div className="panel popup">
           <div className="tools" role="group" aria-label="temoto’s three tools">
+            {tool && <strong>{tools.find(({ id }) => id === tool)?.label}</strong>}
             {tools.map(({ id, label, icon }) => (
               <IconButton
                 key={id}
@@ -282,7 +282,7 @@ export function Demo() {
                 icon={icon}
                 label={label}
                 aria-expanded={tool === id}
-                onClick={() => (id === "color" ? void pick() : show(tool === id ? null : id))}
+                onClick={() => show(tool === id ? null : id)}
               />
             ))}
           </div>
@@ -292,20 +292,37 @@ export function Demo() {
             </p>
           )}
           {tool === "color" && (
-            <>
-              <div className="line">
-                <span className="dot" style={swatch(color)} aria-hidden="true" />
-                <Choice
-                  label="Color format"
-                  value={format}
-                  options={(["hex", "rgb", "hsl"] as const).map((item) => [
-                    item,
-                    formatColor(color, item),
-                  ])}
-                  onChange={(value) => setFormat(value as ColorFormat)}
-                />
-                <IconButton icon="copy" label="Copy value" onClick={() => void copyColor()} />
-              </div>
+            <div className="body">
+              <button
+                className="swatch"
+                type="button"
+                style={swatch(color)}
+                onClick={() => void pick()}
+              >
+                <span>
+                  <Icon name="eyedropper" />
+                  Pick a color
+                </span>
+              </button>
+              <Segments
+                label="Color format"
+                value={format}
+                options={[
+                  ["hex", "HEX"],
+                  ["rgb", "RGB"],
+                  ["hsl", "HSL"],
+                ]}
+                onChange={setFormat}
+              />
+              <button
+                className="value"
+                type="button"
+                aria-label={`Copy ${value}`}
+                onClick={() => void copyColor()}
+              >
+                {value}
+                <Icon name="copy" />
+              </button>
               <div className="dots" role="group" aria-label="Recent colors">
                 {recent.map((item) => (
                   <button
@@ -320,48 +337,57 @@ export function Demo() {
                   />
                 ))}
               </div>
-            </>
+            </div>
           )}
           {tool === "screenshot" && (
-            <div className="menu">
-              <button type="button" onClick={() => void take(false)}>
-                <Icon name="window" />
-                Visible area
-              </button>
-              <button type="button" onClick={() => void take(true)}>
-                <Icon name="full-page" />
-                Full page
-              </button>
+            <div className="body">
+              <div className="tiles">
+                <button type="button" onClick={() => void take(false)}>
+                  <Icon name="window" />
+                  Visible area
+                </button>
+                <button type="button" onClick={() => void take(true)}>
+                  <Icon name="full-page" />
+                  Full page
+                </button>
+              </div>
             </div>
           )}
           {tool === "speed" && (
-            <div className="line">
-              <Choice
-                label="Playback speed (G: 1× or 1.5×)"
-                value={String(speed)}
-                options={speeds.map((value) => [String(value), `${value}×`])}
-                onChange={(value) => setSpeed(Number(value))}
+            <div className="body">
+              <div className="stepper">
+                <IconButton
+                  icon="remove"
+                  label="Slower by 0.25 (S)"
+                  disabled={speed <= MIN_PLAYBACK_SPEED}
+                  onClick={() => step("s")}
+                >
+                  <kbd>S</kbd>
+                </IconButton>
+                <div>
+                  <output>
+                    {speed}
+                    <small>×</small>
+                  </output>
+                  <small>
+                    <kbd>G</kbd>1 ↔ 1.5×
+                  </small>
+                </div>
+                <IconButton
+                  icon="add"
+                  label="Faster by 0.25 (D)"
+                  disabled={speed >= MAX_PLAYBACK_SPEED}
+                  onClick={() => step("d")}
+                >
+                  <kbd>D</kbd>
+                </IconButton>
+              </div>
+              <Segments
+                label="Playback speed"
+                value={speed}
+                options={SPEED_PRESETS.map((preset) => [preset, `${preset}×`])}
+                onChange={setSpeed}
               />
-              <IconButton
-                icon="remove"
-                label="Slower (S)"
-                disabled={speed <= MIN_PLAYBACK_SPEED}
-                onClick={() => step("s")}
-              />
-              <IconButton
-                icon="add"
-                label="Faster (D)"
-                disabled={speed >= MAX_PLAYBACK_SPEED}
-                onClick={() => step("d")}
-              />
-              <button
-                className="pill"
-                type="button"
-                disabled={speed === 1}
-                onClick={() => setSpeed(1)}
-              >
-                Reset
-              </button>
             </div>
           )}
         </div>

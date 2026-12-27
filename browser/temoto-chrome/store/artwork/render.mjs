@@ -8,11 +8,11 @@ const repo = fileURLToPath(new URL("../../../../", import.meta.url));
 const extension = join(repo, "browser/temoto-chrome/dist/client");
 const website = join(repo, "site/.cloudflare/output/v1/workers/default/assets");
 const assets = "browser/temoto-chrome/store/assets";
-// The same frame for all four, so that only the popup changes from one Store image to the next.
-const store = { width: 376, height: 235, scale: 1280 / 376 };
+// Just large enough for the tallest tool, and the same for all three, so that only the popup changes from one to the next.
+const store = { width: 592, height: 370, scale: 1280 / 592 };
 const images = [
   { file: "site/public/og-temoto.png", width: 240, height: 126, scale: 5, css: ".page > * { visibility: hidden }" },
-  { file: `${assets}/screenshot-1-tools-1280x800.png`, ...store },
+  { file: `${assets}/screenshot-1-tools-1280x800.png`, width: 376, height: 235, scale: 1280 / 376 },
   { file: `${assets}/screenshot-2-color-picker-1280x800.png`, ...store, tool: "Color Picker" },
   { file: `${assets}/screenshot-3-screenshot-1280x800.png`, ...store, tool: "Screenshot" },
   { file: `${assets}/screenshot-4-video-speed-1280x800.png`, ...store, tool: "Video Speed" },
@@ -61,9 +61,11 @@ async function popup({ tool, css = "", ...size }) {
   // The popup uses the system font. Geist stands in for it, so the images do not depend on this machine's fonts.
   await page.addStyleTag({ content: `
     body[data-surface] { width: auto }
-    .panel, .badge { font-family: Geist }
+    .panel, .popup kbd, .badge { font-family: Geist }
+    /* Without it, letters snap to whole pixels before scaling and the gaps between words come out uneven. */
+    .popup * { text-rendering: geometricPrecision }
     .browser { border: 0 }
-    .page { aspect-ratio: auto; height: calc(100vh - 47px); background: #fff }
+    .page { height: calc(100vh - 47px); background: #fff }
     .page i { background: #e0e0e0 }
     .video { background: #e6e6e6 }
     .video > i { background: #c7c7c7 }
