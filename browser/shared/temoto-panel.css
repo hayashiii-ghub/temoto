@@ -1,22 +1,23 @@
 /* temoto is a board of 4 × 4 square cells, shared by the extension and the website's demo.
-   The gaps show the board behind the cells, so lines run edge to edge and never double up. */
+   The gaps show the board behind the cells, so lines run edge to edge and never double up.
+   Background and text have the grays of Chrome's settings page. The lines are stronger: Chrome's own would hide the cells. */
 :root {
   color-scheme: light dark;
   --paper: #fff;
   --ink: #202124;
-  --muted: #5f6368;
+  --muted: #444746;
   --faint: #9aa0a6;
-  --line: #bdc1c6;
+  --line: #c7c7c7;
   --fill: #f1f3f4;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #202124;
-    --ink: #e8eaed;
-    --muted: #9aa0a6;
-    --faint: #5f6368;
+    --paper: #292a2d;
+    --ink: #e3e3e3;
+    --muted: #c4c7c5;
+    --faint: #757575;
     --line: #5f6368;
-    --fill: #303134;
+    --fill: #35363a;
   }
 }
 

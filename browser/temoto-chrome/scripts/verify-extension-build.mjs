@@ -17,7 +17,7 @@ const required = [
   "dist/client/content/appearance.js",
   "dist/client/icons/icon-128.png",
   ...[16, 24, 32, 48].flatMap((size) => ["", "dark-", "neutral-"].map((scheme) => `dist/client/icons/icon-${scheme}${size}.png`)),
-  "dist/client/icons/LICENSE-Phosphor.txt",
+  "dist/client/icons/LICENSE-Material-Symbols.txt",
   "dist/client/fonts/geist-latin-wght-normal.woff2",
   "dist/client/fonts/LICENSE-Geist.txt",
   "dist/client/_locales/en/messages.json",

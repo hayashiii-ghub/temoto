@@ -238,8 +238,8 @@ test("each video shows a passive badge that follows rate changes", () => {
 for (const lightMode of [false, true]) {
   test(`video badges start in the browser's ${lightMode ? "light" : "dark"} scheme`, () => {
     const page = loadContentScript(1.5, 2, lightMode);
-    assert.ok(page.badges().every((badge) => badge.style.background === (lightMode ? "rgba(255,255,255,.9)" : "rgba(32,33,36,.8)")));
-    assert.ok(page.badges().every((badge) => badge.style.color === (lightMode ? "#202124" : "#e8eaed")));
+    assert.ok(page.badges().every((badge) => badge.style.background === (lightMode ? "rgba(255,255,255,.9)" : "rgba(41,42,45,.8)")));
+    assert.ok(page.badges().every((badge) => badge.style.color === (lightMode ? "#202124" : "#e3e3e3")));
   });
 }
 
@@ -257,14 +257,14 @@ test("scheme changes update existing and new badges without changing speeds, and
   assert.ok(page.badges().every((badge) => badge.style.background === "rgba(255,255,255,.9)"));
   page.setLightMode(false);
   const badges = page.badges();
-  assert.ok(badges.every((badge) => badge.style.background === "rgba(32,33,36,.8)"));
-  assert.ok(badges.every((badge) => badge.style.color === "#e8eaed"));
+  assert.ok(badges.every((badge) => badge.style.background === "rgba(41,42,45,.8)"));
+  assert.ok(badges.every((badge) => badge.style.color === "#e3e3e3"));
   assert.deepEqual(page.videos.map((video) => video.playbackRate), [2, 1.5]);
   assert.equal(page.resources().themeListeners, 1);
   page.cleanup();
   assert.equal(page.resources().themeListeners, 0);
   page.setLightMode(true);
-  assert.ok(badges.every((badge) => badge.style.background === "rgba(32,33,36,.8)"));
+  assert.ok(badges.every((badge) => badge.style.background === "rgba(41,42,45,.8)"));
   assert.equal(page.badges().length, 0);
 });
 

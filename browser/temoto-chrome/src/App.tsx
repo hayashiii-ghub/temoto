@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
-import { ArrowLeft, Camera, Close, Copy, Eyedropper, FullPage, Gauge, Mark, Scan } from "./icons.tsx";
+import { ArrowLeft, Camera, Close, Copy, Eyedropper, FullPage, Mark, Speed, Window } from "./icons.tsx";
 import {
   captureFullPage,
   captureVisible,
@@ -26,8 +26,8 @@ import { localizeError, t } from "./i18n.ts";
 // In the list, a tool's icon does its most common job at once and its name opens it.
 const TOOLS = [
   { id: "color", label: t("Color Picker"), icon: Eyedropper, job: t("Pick a color") },
-  { id: "screenshot", label: t("Screenshot"), icon: Scan, job: t("Capture visible area") },
-  { id: "speed", label: t("Video Speed"), icon: Gauge, job: t("Switch between 1× and 1.5×") },
+  { id: "screenshot", label: t("Screenshot"), icon: Camera, job: t("Capture visible area") },
+  { id: "speed", label: t("Video Speed"), icon: Speed, job: t("Switch between 1× and 1.5×") },
 ] as const;
 
 type ToolId = (typeof TOOLS)[number]["id"];
@@ -75,7 +75,7 @@ function ScreenshotPanel({ busy, capture }: { busy: boolean; capture: (kind: Cap
   return (
     <>
       <strong className="name" role="status">{busy ? t("Capturing… Keep the page active.") : t("Screenshot")}</strong>
-      <button className="tile" type="button" disabled={busy} onClick={() => capture("visible")}><Camera />{t("Visible area")}</button>
+      <button className="tile" type="button" disabled={busy} onClick={() => capture("visible")}><Window />{t("Visible area")}</button>
       <button className="tile" type="button" disabled={busy} onClick={() => capture("full")}><FullPage />{t("Full page")}</button>
     </>
   );

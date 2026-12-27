@@ -175,7 +175,7 @@ test("keeps rendered assets and licenses available", async () => {
   for (const dependency of dependencies) {
     assert.ok(readFileSync(new URL(dependency)).length > 0, `${dependency} must be available`);
   }
-  for (const license of ["brand/Geist-LICENSE.txt", "tools/PHOSPHOR-LICENSE"]) {
+  for (const license of ["brand/Geist-LICENSE.txt", "tools/LICENSE-Material-Symbols.txt"]) {
     assert.ok(
       readFileSync(new URL(`../public/${license}`, import.meta.url)).length > 0,
       `${license} must be retained`,

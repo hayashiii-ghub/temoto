@@ -25,8 +25,8 @@ declare global {
 
 const tools = [
   { id: "color", label: "Color Picker", icon: "eyedropper", job: "Pick a color" },
-  { id: "screenshot", label: "Screenshot", icon: "scan", job: "Capture visible area" },
-  { id: "speed", label: "Video Speed", icon: "gauge", job: "Switch between 1× and 1.5×" },
+  { id: "screenshot", label: "Screenshot", icon: "camera", job: "Capture visible area" },
+  { id: "speed", label: "Video Speed", icon: "speed", job: "Switch between 1× and 1.5×" },
 ] as const;
 type Tool = (typeof tools)[number]["id"];
 type Capture = { blob: Blob; url: string; width: number; height: number };
@@ -344,7 +344,7 @@ export function Demo() {
             <>
               <strong className="name">Screenshot</strong>
               <button className="tile" type="button" onClick={() => void take(false)}>
-                <Icon name="camera" />
+                <Icon name="window" />
                 Visible area
               </button>
               <button className="tile" type="button" onClick={() => void take(true)}>
