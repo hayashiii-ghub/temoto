@@ -43,7 +43,8 @@ const samples = [
   "#F439A0",
 ];
 // The sample page is an ordinary one in grays, so that the popup stands out: a video, a title and text.
-const text = [44, 66, 62, 36, 0, 62, 66, 58, 65, 24, 0, 66, 61, 64, 48, 0, 60, 66, 63, 30];
+// The popup's lower edge would cut a longer second line lengthwise. The wide gap after it keeps the end of the window empty.
+const text = [44, 66, 36, 0, 0, 62, 66, 58, 65, 24, 0, 66, 61, 64, 48, 0, 60, 66, 63, 30];
 
 function Icon({ name }: { name: string }) {
   return (

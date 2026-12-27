@@ -68,7 +68,7 @@ async function popup({ tool, ...size }) {
     /* Without it, the gaps between letters come out uneven. */
     .browser * { text-rendering: geometricPrecision }
     .browser { border: 0 }
-    /* Ends with the popup, so that no line of the page peeks out below it. */
+    /* Ends with the popup, so that the edge of the image cuts no line of the page. */
     .page { height: 285px; background: #fff }
     .page i { background: #e0e0e0 }
     .video { background: #e6e6e6 }
