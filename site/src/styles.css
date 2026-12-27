@@ -47,7 +47,6 @@ a:focus-visible {
   outline-offset: 5px;
 }
 .tagline,
-figcaption,
 .links a {
   color: var(--muted);
 }
@@ -186,10 +185,6 @@ h1 {
 }
 .bar > a:hover {
   background: var(--fill);
-}
-figcaption {
-  margin-top: 16px;
-  font-size: 13px;
 }
 .links {
   display: flex;

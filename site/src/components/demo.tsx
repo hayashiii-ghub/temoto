@@ -236,7 +236,6 @@ export function Demo() {
       className="panel browser"
       role="group"
       aria-label="temoto in a browser window"
-      aria-describedby="demo-note"
       onKeyDown={(event) => {
         if (tool !== "speed" || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
           return;

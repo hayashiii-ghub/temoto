@@ -143,8 +143,6 @@ test("renders the three tools and the sample playback rate without JavaScript", 
     "Switch between 1× and 1.5×",
     "Video Speed",
   ]);
-  const caption = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/.exec(html)?.[1] ?? "";
-  assert.match(textContent(caption), /Color Picker, Screenshot and Video Speed/);
   assert.match(textContent(html), /1\.5×/);
 });
 
