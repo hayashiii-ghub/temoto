@@ -1,6 +1,6 @@
 # Chrome Web Store submission copy
 
-This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for the **next version**, which has no number yet and has **not been submitted**. Version **1.3.0** is live with [the copy at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/blob/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/listing.md).
+This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.4.0**, which has **not been submitted** yet. Version **1.3.0** is live with [the copy at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/blob/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/listing.md).
 
 Item ID: `gcncgknjklghkoeiapcbdghodepnllid`
 
@@ -86,12 +86,14 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 4. On a page with HTML5 video, use the popup and G/D/S shortcuts; the icon beside Video Speed does what G does. Confirm commands stay within 0.25–5× and controls/badges follow actual page rate changes. Changing or inserting a video must keep its own rate; external rates outside the control range must be displayed accurately. Editable fields and modifier combinations must keep normal typing behavior. On a page without video both Video Speed controls are disabled, and their tooltips say so.
 5. Optional video bridge check: use the opted-in fixture to check extension availability and set video speed in the requesting tab. Confirm that it exposes no screenshots, picked colors, preferences, or other-tab controls.
 
-## Preparing the next version
+## 1.4.0 release record
 
 - 2026-12-27: rebuilt the popup and the capture preview on a board of 4 × 4 square cells, keeping 1.3.0's lines and Geist, with the grays of Chrome's settings page and Material Symbols Rounded icons. Every screen of the popup now has the same size. In the list, a tool's icon does its most common job at once (pick a color, capture the visible area, switch between 1× and 1.5×) and its name opens it. Color Picker shows no color before the first pick. Video Speed is down to the rate and the S, G and D cells: the −0.05/+0.05 row and the row of speeds are gone. The website demo, its share image and the Store images follow.
 - Permissions and data handling are unchanged. The video badge now uses the system font, so the bundled font is no longer exposed to web pages and the package has no web-accessible file.
-- The owner tried earlier drafts of this design in Chrome. Not checked there yet: the final one.
-- To submit: set the version, build the ZIP and check it. Upload it with the four screenshots and the promo tile, and replace the permission justifications and reviewer instructions in the dashboard with the text above. Keep the dashboard settings listed under 1.3.0.
+- 2026-12-27: set version **1.4.0** in `package.json`, the source manifest and the version test. `bun run test` passed 103 tests, and `bun run package` verified the build.
+- Store ZIP: `release/temoto-v1.4.0.zip`, **135,827 bytes**, SHA-256 `ae24b7188c7d5a78c29775faef58fa0ab3f5029e92e8c4b1695dfaac96bde8bc`. Its manifest is 1.4.0 without `key` and asks for the same four permissions as 1.3.0; every other file matches the build. The unpacked ZIP passed 18 popup, shortcut, badge and capture checks in Chromium, in light and in dark.
+- 2026-12-27: the owner had this design in Chrome as a trial and approved the release.
+- To submit: upload the ZIP, the four screenshots and the promo tile, and replace the website-access justification, which no longer mentions the badge font. The other texts and the Store icon are the same as in 1.3.0. Keep the dashboard settings listed under 1.3.0.
 
 ## 1.3.0 release record
 
