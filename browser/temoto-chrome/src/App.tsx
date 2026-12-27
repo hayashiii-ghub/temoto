@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
-import { Add, Camera, Close, Copy, Download, Eyedropper, FullPage, Remove, Speed, Window } from "./icons.tsx";
-import type { Icon as IconType } from "./icons.tsx";
+import { ArrowLeft, Camera, Close, Copy, Eyedropper, FullPage, Gauge, Mark, Scan } from "./icons.tsx";
 import {
   captureFullPage,
   captureVisible,
@@ -20,14 +19,15 @@ import type {
 import { planFullPageFrames } from "./capture-plan.ts";
 import { isPageToolAvailable } from "./url-utils.ts";
 import { MAX_PLAYBACK_SPEED, MIN_PLAYBACK_SPEED, speedFromShortcut } from "./video-speed.ts";
-import { formatColor, addColorToHistory } from "./color-utils.ts";
+import { COLOR_HISTORY_LIMIT, formatColor, addColorToHistory } from "./color-utils.ts";
 import type { ColorFormat } from "./color-utils.ts";
 import { localizeError, t } from "./i18n.ts";
 
+// In the list, a tool's icon does its most common job at once and its name opens it.
 const TOOLS = [
-  { id: "color", label: t("Color Picker"), icon: Eyedropper },
-  { id: "screenshot", label: t("Screenshot"), icon: Camera },
-  { id: "speed", label: t("Video Speed"), icon: Speed },
+  { id: "color", label: t("Color Picker"), icon: Eyedropper, job: t("Pick a color") },
+  { id: "screenshot", label: t("Screenshot"), icon: Scan, job: t("Capture visible area") },
+  { id: "speed", label: t("Video Speed"), icon: Gauge, job: t("Switch between 1× and 1.5×") },
 ] as const;
 
 type ToolId = (typeof TOOLS)[number]["id"];
@@ -38,85 +38,66 @@ function errorMessage(error: unknown, fallback: string): string {
   return localizeError(error, fallback);
 }
 
-function IconButton({ icon: Icon, label, children, ...button }: { icon: IconType; label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button className="icon" type="button" aria-label={label} title={label} {...button}>
-      <Icon />{children}
-    </button>
-  );
+function Cell({ label, ...button }: { label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" aria-label={label} title={label} {...button} />;
 }
 
-function Segments<Value extends string>({ label, value, options, onChange }: {
+function Choice<Value extends string>({ label, value, options, onChange }: {
   label: string;
   value: Value;
   options: ReadonlyArray<readonly [value: Value, text: string]>;
   onChange: (value: Value) => void;
 }) {
   return (
-    <div className="segments" role="group" aria-label={label}>
+    <div role="group" aria-label={label}>
       {options.map(([option, text]) => <button key={option} type="button" aria-pressed={option === value} onClick={() => onChange(option)}>{text}</button>)}
     </div>
   );
 }
 
-function SpeedPanel({ speed, onChange }: { speed: number; onChange: (speed: number) => void }) {
-  const press = (key: "s" | "g" | "d") => onChange(speedFromShortcut(key, speed) ?? speed);
-  return (
-    <div className="stepper">
-      <IconButton icon={Remove} label={t("Slower by 0.25 (S)")} disabled={speed <= MIN_PLAYBACK_SPEED} onClick={() => press("s")}><kbd>S</kbd></IconButton>
-      <div>
-        <output>{speed}<small>×</small></output>
-        <button type="button" aria-label={t("Switch between 1× and 1.5× (G)")} title={t("Switch between 1× and 1.5× (G)")} onClick={() => press("g")}><small><kbd>G</kbd>1 ↔ 1.5×</small></button>
-      </div>
-      <IconButton icon={Add} label={t("Faster by 0.25 (D)")} disabled={speed >= MAX_PLAYBACK_SPEED} onClick={() => press("d")}><kbd>D</kbd></IconButton>
-    </div>
-  );
-}
+// Pages can set rates such as 4/3; the badge on the video rounds them the same way.
+const formatRate = (speed: number) => `${Number(speed.toPrecision(6))}×`;
 
-function ScreenshotPanel({ begin }: { begin: () => Report }) {
-  const [busy, setBusy] = useState(false);
-  const run = async (kind: CaptureKind) => {
-    const report = begin();
-    setBusy(true);
-    try {
-      const result = kind === "full" ? await captureFullPage() : await captureVisible();
-      if (!result?.ok) throw new Error(t(result?.error || "Could not capture this page"));
-    } catch (error) {
-      report(error, t("Could not capture this page"));
-    } finally {
-      setBusy(false);
-    }
-  };
+function SpeedPanel({ speed, press }: { speed: number; press: (key: "s" | "g" | "d") => void }) {
+  const rate = formatRate(speed);
   return (
     <>
-      <div className="tiles">
-        <button type="button" disabled={busy} onClick={() => run("visible")}><Window />{t("Visible area")}</button>
-        <button type="button" disabled={busy} onClick={() => run("full")}><FullPage />{t("Full page")}</button>
-      </div>
-      {busy && <p role="status">{t("Capturing… Keep the page active.")}</p>}
+      <strong className="name">{t("Video Speed")}</strong>
+      <output className={rate.length > 5 ? "rate long" : "rate"}>{rate}</output>
+      <Cell className="key" label={t("Slower by 0.25 (S)")} disabled={speed <= MIN_PLAYBACK_SPEED} onClick={() => press("s")}><kbd>S</kbd>−0.25</Cell>
+      <Cell className="key" label={t("Switch between 1× and 1.5× (G)")} onClick={() => press("g")}><kbd>G</kbd>1 ↔ 1.5×</Cell>
+      <Cell className="key" label={t("Faster by 0.25 (D)")} disabled={speed >= MAX_PLAYBACK_SPEED} onClick={() => press("d")}><kbd>D</kbd>+0.25</Cell>
     </>
   );
 }
 
-const swatch = (color: string) => ({ "--swatch": color }) as CSSProperties;
+function ScreenshotPanel({ busy, capture }: { busy: boolean; capture: (kind: CaptureKind) => void }) {
+  return (
+    <>
+      <strong className="name" role="status">{busy ? t("Capturing… Keep the page active.") : t("Screenshot")}</strong>
+      <button className="tile" type="button" disabled={busy} onClick={() => capture("visible")}><Camera />{t("Visible area")}</button>
+      <button className="tile" type="button" disabled={busy} onClick={() => capture("full")}><FullPage />{t("Full page")}</button>
+    </>
+  );
+}
 
-function ColorPanel({ settings: { lastColor, colorHistory, colorFormat }, onChange, onCopy }: {
+function ColorPanel({ settings: { lastColor, colorHistory, colorFormat }, onChange, onCopy, onPick }: {
   settings: ExtensionSettings;
   onChange: (settings: Partial<ExtensionSettings>) => void;
   onCopy: () => void;
+  onPick: () => void;
 }) {
   const value = formatColor(lastColor, colorFormat);
   return (
     <>
-      <button className="value" type="button" aria-label={t("Copy {value}", { value })} onClick={onCopy}><span className="dot" style={swatch(lastColor)} />{value}<Copy /></button>
-      <Segments label={t("Color format")} value={colorFormat} options={[["hex", "HEX"], ["rgb", "RGB"], ["hsl", "HSL"]]} onChange={(format) => onChange({ colorFormat: format })} />
-      {colorHistory.length > 1 && (
-        <div className="dots" role="group" aria-label={t("Recent colors")}>
-          {colorHistory.map((color) => (
-            <button key={color} className="dot" type="button" style={swatch(color)} aria-label={t("Select {color}", { color })} title={color} aria-pressed={lastColor === color} onClick={() => onChange({ lastColor: color })} />
-          ))}
-        </div>
-      )}
+      {value ? <Cell className="name" label={t("Copy {value}", { value })} onClick={onCopy}>{value}<Copy /></Cell> : <strong className="name">{t("Color Picker")}</strong>}
+      <Cell label={t("Pick a color")} onClick={onPick}><Eyedropper /></Cell>
+      <Choice label={t("Color format")} value={colorFormat} options={[["hex", "HEX"], ["rgb", "RGB"], ["hsl", "HSL"]]} onChange={(format) => onChange({ colorFormat: format })} />
+      <div role="group" aria-label={t("Recent colors")}>
+        {Array.from({ length: COLOR_HISTORY_LIMIT }, (_, index) => colorHistory[index] ?? index).map((color) => typeof color === "number"
+          ? <span key={color} />
+          : <Cell key={color} className="swatch" style={{ "--swatch": color } as CSSProperties} label={t("Select {color}", { color })} title={color} aria-pressed={lastColor === color} onClick={() => onChange({ lastColor: color })} />)}
+      </div>
     </>
   );
 }
@@ -131,6 +112,8 @@ function PopupApp() {
   const [page, setPage] = useState<PageInfo>({ hostname: t("Current page"), origin: "", url: "", videoCount: 0, playbackRate: 1 });
   const [settings, setSettings] = useState<ExtensionSettings>({ lastColor: "", colorHistory: [], colorFormat: "hex" });
   const [activeTool, setActiveTool] = useState<ToolId | null>(null);
+  const [lastTool, setLastTool] = useState<ToolId | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const speedQueue = useRef<number | null>(null);
   const applyingSpeed = useRef(false);
@@ -224,6 +207,22 @@ function PopupApp() {
     toolSession.current += 1;
     setError("");
     setActiveTool(tool);
+    if (tool) setLastTool(tool);
+  };
+
+  const press = (key: "s" | "g" | "d") => updateSpeed(speedFromShortcut(key, page.playbackRate) ?? page.playbackRate);
+
+  const capture = async (kind: CaptureKind) => {
+    const report = begin();
+    setBusy(true);
+    try {
+      const result = kind === "full" ? await captureFullPage() : await captureVisible();
+      if (!result?.ok) throw new Error(t(result?.error || "Could not capture this page"));
+    } catch (error) {
+      report(error, t("Could not capture this page"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const changeSettings = async (update: Partial<ExtensionSettings>) => {
@@ -266,26 +265,28 @@ function PopupApp() {
     if (!isPageToolAvailable(id, page)) return t("unavailable on this page");
     return id === "speed" && !page.videoCount ? t("no video on this page") : "";
   };
-  // A tool with nothing to show stays closed.
-  const shown = (activeTool === "color" && !settings.lastColor) || (activeTool === "speed" && !page.videoCount) ? null : activeTool;
+  const jobs = { color: pick, screenshot: () => capture("visible"), speed: () => press("g") };
+  const shown = activeTool === "speed" && !page.videoCount ? null : activeTool;
 
   return (
-    <main className="panel">
-      <nav className="tools" aria-label={t("Developer tools")}>
-        {shown && <strong>{TOOLS.find(({ id }) => id === shown)?.label}</strong>}
-        {TOOLS.map(({ id, label, icon }) => {
-          const reason = unavailable(id);
-          return <IconButton key={id} icon={icon} label={label} title={reason ? `${label}: ${reason}` : label} aria-expanded={shown === id} disabled={Boolean(reason)} onClick={() => id === "color" ? pick() : openTool(shown === id ? null : id)} />;
-        })}
-      </nav>
+    <main className="panel board">
+      {shown ? <Cell label={t("Back to tools")} autoFocus onClick={() => openTool(null)}><ArrowLeft /></Cell> : <span><Mark /></span>}
+      {!shown && <strong className="name">temoto</strong>}
+      {!shown && TOOLS.map(({ id, label, icon: Icon, job }) => {
+        const reason = unavailable(id);
+        const off = reason ? { disabled: true, title: `${label}: ${reason}` } : {};
+        return (
+          <Fragment key={id}>
+            <Cell label={job} disabled={id === "screenshot" && busy} onClick={jobs[id]} {...off}><Icon /></Cell>
+            <button className="name" type="button" autoFocus={id === lastTool} onClick={() => openTool(id)} {...off}>{label}</button>
+            {id === "speed" && page.videoCount > 0 && <output>{formatRate(page.playbackRate)}</output>}
+          </Fragment>
+        );
+      })}
+      {shown === "color" && <ColorPanel settings={settings} onChange={changeSettings} onCopy={copy} onPick={pick} />}
+      {shown === "screenshot" && <ScreenshotPanel busy={busy} capture={capture} />}
+      {shown === "speed" && <SpeedPanel speed={page.playbackRate} press={press} />}
       {error && <p className="note" role="alert">{error}</p>}
-      {shown && (
-        <div className="body">
-          {shown === "color" && <ColorPanel settings={settings} onChange={changeSettings} onCopy={copy} />}
-          {shown === "screenshot" && <ScreenshotPanel begin={begin} />}
-          {shown === "speed" && <SpeedPanel speed={page.playbackRate} onChange={updateSpeed} />}
-        </div>
-      )}
     </main>
   );
 }
@@ -450,13 +451,13 @@ function CaptureApp() {
 
   return (
     <main className="panel capture">
-      <header className="line">
-        <strong>{t("Screenshot")}</strong>
-        <small>{dimensions}</small>
-        <Segments label={t("Zoom")} value={zoom} options={[["fit", t("Fit")], ["actual", "100%"]]} onChange={setZoom} />
-        <IconButton icon={Copy} label={t("Copy")} disabled={!ready || busy} onClick={() => exportCapture("copy")} />
-        <IconButton icon={Download} label={t("Save PNG")} disabled={!ready || busy} onClick={() => exportCapture("download")} />
-        <IconButton icon={Close} label={t("Close")} onClick={close} />
+      <header className="bar">
+        <span><Mark /></span>
+        <strong>temoto<small>{dimensions}</small></strong>
+        <Choice label={t("Zoom")} value={zoom} options={[["fit", t("Fit")], ["actual", "100%"]]} onChange={setZoom} />
+        <button type="button" disabled={!ready || busy} onClick={() => exportCapture("copy")}>{t("Copy")}</button>
+        <button type="button" disabled={!ready || busy} onClick={() => exportCapture("download")}>{t("Save PNG")}</button>
+        <Cell label={t("Close")} onClick={close}><Close /></Cell>
       </header>
       {status && <p className="note" role={ready ? "alert" : "status"}>{status}</p>}
       <div className="stage"><canvas ref={canvasRef} hidden={!ready} style={{ maxWidth: zoom === "fit" ? "100%" : "none" }} /></div>

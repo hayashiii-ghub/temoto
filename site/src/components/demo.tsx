@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+} from "react";
 import {
   addColorToHistory,
   formatColor,
@@ -17,42 +24,40 @@ declare global {
 }
 
 const tools = [
-  { id: "color", label: "Color Picker", icon: "eyedropper" },
-  { id: "screenshot", label: "Screenshot", icon: "camera" },
-  { id: "speed", label: "Video Speed", icon: "speed" },
+  { id: "color", label: "Color Picker", icon: "eyedropper", job: "Pick a color" },
+  { id: "screenshot", label: "Screenshot", icon: "scan", job: "Capture visible area" },
+  { id: "speed", label: "Video Speed", icon: "gauge", job: "Switch between 1× and 1.5×" },
 ] as const;
 type Tool = (typeof tools)[number]["id"];
 type Capture = { blob: Blob; url: string; width: number; height: number };
 
-// The colors of Chrome's own icon.
-const samples = ["#4285F4", "#EA4335", "#FBBC04", "#34A853"];
+// The colors of Chrome's own icon, and four more from the same palette.
+const samples = [
+  "#4285F4",
+  "#EA4335",
+  "#FBBC04",
+  "#34A853",
+  "#FA7B17",
+  "#24C1E0",
+  "#A142F4",
+  "#F439A0",
+];
 // The sample page is an ordinary one in grays, so that the popup stands out: a video, a title and text.
 const text = [44, 66, 62, 36, 0, 62, 66, 58, 65, 24, 0, 66, 61, 64, 48, 0, 60, 66, 63, 30];
-const swatch = (color: string) => ({ "--swatch": color }) as CSSProperties;
 
 function Icon({ name }: { name: string }) {
   return (
-    <svg width="20" height="20" fill="currentColor" aria-hidden="true">
+    <svg width="24" height="24" fill="currentColor" aria-hidden="true">
       <use href={`/tools/icons.svg#${name}`} />
     </svg>
   );
 }
 
-function IconButton({
-  icon,
-  label,
-  children,
-  ...button
-}: { icon: string; label: string } & ComponentProps<"button">) {
-  return (
-    <button className="icon" type="button" aria-label={label} title={label} {...button}>
-      <Icon name={icon} />
-      {children}
-    </button>
-  );
+function Cell({ label, ...button }: { label: string } & ComponentProps<"button">) {
+  return <button type="button" aria-label={label} title={label} {...button} />;
 }
 
-function Segments<Value extends string>({
+function Choice<Value extends string>({
   label,
   value,
   options,
@@ -64,7 +69,7 @@ function Segments<Value extends string>({
   onChange: (value: Value) => void;
 }) {
   return (
-    <div className="segments" role="group" aria-label={label}>
+    <div role="group" aria-label={label}>
       {options.map(([option, text]) => (
         <button
           key={option}
@@ -93,10 +98,14 @@ function Preview({ capture, onClose }: { capture: Capture; onClose: () => void }
   }
   return (
     <div className="capture">
-      <div className="line">
-        <strong>Screenshot</strong>
-        <small>{size}</small>
-        <Segments
+      <div className="bar">
+        <span>
+          <Icon name="mark" />
+        </span>
+        <strong>
+          temoto<small>{size}</small>
+        </strong>
+        <Choice
           label="Zoom"
           value={zoom}
           options={[
@@ -105,17 +114,15 @@ function Preview({ capture, onClose }: { capture: Capture; onClose: () => void }
           ]}
           onChange={setZoom}
         />
-        <IconButton icon="copy" label="Copy" onClick={() => void copy()} />
-        <a
-          className="icon"
-          href={capture.url}
-          download="temoto-demo.png"
-          aria-label="Save PNG"
-          title="Save PNG"
-        >
-          <Icon name="download" />
+        <button type="button" onClick={() => void copy()}>
+          Copy
+        </button>
+        <a href={capture.url} download="temoto-demo.png">
+          Save PNG
         </a>
-        <IconButton icon="close" label="Close" autoFocus onClick={onClose} />
+        <Cell label="Close" autoFocus onClick={onClose}>
+          <Icon name="close" />
+        </Cell>
       </div>
       {error && (
         <p className="note" role="alert">
@@ -138,6 +145,7 @@ function Preview({ capture, onClose }: { capture: Capture; onClose: () => void }
 export function Demo() {
   const [open, setOpen] = useState(true);
   const [tool, setTool] = useState<Tool | null>(null);
+  const [lastTool, setLastTool] = useState<Tool | null>(null);
   const [error, setError] = useState("");
   const [color, setColor] = useState(samples[0]);
   const [recent, setRecent] = useState(samples);
@@ -145,8 +153,8 @@ export function Demo() {
   const [speed, setSpeed] = useState(1.5);
   const [capture, setCapture] = useState<Capture | null>(null);
   const page = useRef<HTMLDivElement>(null);
-  const screenshotButton = useRef<HTMLButtonElement>(null);
   const value = formatColor(color, format);
+  const rate = `${speed}×`;
 
   useEffect(
     () => () => {
@@ -163,13 +171,13 @@ export function Demo() {
   function show(next: Tool | null) {
     setError("");
     setTool(next);
+    if (next) setLastTool(next);
   }
-  const step = (key: string) => setSpeed((current) => speedFromShortcut(key, current) ?? current);
+  const press = (key: string) => setSpeed((current) => speedFromShortcut(key, current) ?? current);
 
   async function pick() {
-    // Without Chrome's eyedropper there are only the samples to open and close.
-    if (!window.EyeDropper) return show(tool === "color" ? null : "color");
     show("color");
+    if (!window.EyeDropper) return setError("No eyedropper here. Click a color.");
     try {
       // The eyedropper can read the screen just once, as it opens, so the recent colors have to be there by then.
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -190,6 +198,7 @@ export function Demo() {
   }
   async function take(fullPage: boolean) {
     setError("");
+    setLastTool("screenshot");
     try {
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
@@ -222,10 +231,7 @@ export function Demo() {
       setError("Could not capture this page");
     }
   }
-  function closeCapture() {
-    setCapture(null);
-    requestAnimationFrame(() => screenshotButton.current?.focus());
-  }
+  const jobs = { color: pick, screenshot: () => take(false), speed: () => press("g") };
 
   return (
     <div
@@ -247,13 +253,12 @@ export function Demo() {
           temoto.shigoto.dev
         </span>
         <button
-          className="icon"
           type="button"
           aria-label="temoto"
           title="temoto"
           aria-expanded={open && !capture}
           onClick={() => {
-            if (capture) return closeCapture();
+            if (capture) return setCapture(null);
             show(null);
             setOpen(!open);
           }}
@@ -264,46 +269,53 @@ export function Demo() {
       <div className="page" role="img" aria-label="Sample page with a video" ref={page}>
         <div className="video">
           <i data-playing={tool === "speed"} />
-          <span className="badge">{`${speed}×`}</span>
+          <span className="badge">{rate}</span>
         </div>
         {text.map((width, index) => (
           <i key={index} style={{ width: `${width}%` }} />
         ))}
       </div>
-      {capture && <Preview capture={capture} onClose={closeCapture} />}
+      {capture && <Preview capture={capture} onClose={() => setCapture(null)} />}
       {open && !capture && (
-        <div className="panel popup">
-          <div className="tools" role="group" aria-label="temoto’s three tools">
-            {tool && <strong>{tools.find(({ id }) => id === tool)?.label}</strong>}
-            {tools.map(({ id, label, icon }) => (
-              <IconButton
-                key={id}
-                ref={id === "screenshot" ? screenshotButton : undefined}
-                icon={icon}
-                label={label}
-                aria-expanded={tool === id}
-                onClick={() => (id === "color" ? void pick() : show(tool === id ? null : id))}
-              />
-            ))}
-          </div>
-          {error && (
-            <p className="note" role="alert">
-              {error}
-            </p>
+        <div className="board popup">
+          {tool ? (
+            <Cell label="Back to tools" autoFocus onClick={() => show(null)}>
+              <Icon name="arrow-left" />
+            </Cell>
+          ) : (
+            <>
+              <span>
+                <Icon name="mark" />
+              </span>
+              <strong className="name">temoto</strong>
+              {tools.map(({ id, label, icon, job }) => (
+                <Fragment key={id}>
+                  <Cell label={job} onClick={() => void jobs[id]()}>
+                    <Icon name={icon} />
+                  </Cell>
+                  <button
+                    className="name"
+                    type="button"
+                    autoFocus={id === lastTool}
+                    onClick={() => show(id)}
+                  >
+                    {label}
+                  </button>
+                  {id === "speed" && <output>{rate}</output>}
+                </Fragment>
+              ))}
+            </>
           )}
           {tool === "color" && (
-            <div className="body">
-              <button
-                className="value"
-                type="button"
-                aria-label={`Copy ${value}`}
-                onClick={() => void copyColor()}
-              >
-                <span className="dot" style={swatch(color)} />
+            <>
+              <Cell className="name" label={`Copy ${value}`} onClick={() => void copyColor()}>
                 {value}
                 <Icon name="copy" />
-              </button>
-              <Segments
+              </Cell>
+              <Cell label="Pick a color" onClick={() => void pick()}>
+                <Icon name="eyedropper" />
+              </Cell>
+              <Choice
                 label="Color format"
                 value={format}
                 options={[
@@ -313,73 +325,67 @@ export function Demo() {
                 ]}
                 onChange={setFormat}
               />
-              <div className="dots" role="group" aria-label="Recent colors">
+              <div role="group" aria-label="Recent colors">
                 {recent.map((item) => (
-                  <button
+                  <Cell
                     key={item}
-                    className="dot"
-                    type="button"
-                    style={swatch(item)}
-                    aria-label={`Select ${item}`}
+                    className="swatch"
+                    style={{ "--swatch": item } as CSSProperties}
+                    label={`Select ${item}`}
                     title={item}
                     aria-pressed={color === item}
                     onClick={() => setColor(item)}
                   />
                 ))}
               </div>
-            </div>
+            </>
           )}
           {tool === "screenshot" && (
-            <div className="body">
-              <div className="tiles">
-                <button type="button" onClick={() => void take(false)}>
-                  <Icon name="window" />
-                  Visible area
-                </button>
-                <button type="button" onClick={() => void take(true)}>
-                  <Icon name="full-page" />
-                  Full page
-                </button>
-              </div>
-            </div>
+            <>
+              <strong className="name">Screenshot</strong>
+              <button className="tile" type="button" onClick={() => void take(false)}>
+                <Icon name="camera" />
+                Visible area
+              </button>
+              <button className="tile" type="button" onClick={() => void take(true)}>
+                <Icon name="full-page" />
+                Full page
+              </button>
+            </>
           )}
           {tool === "speed" && (
-            <div className="body">
-              <div className="stepper">
-                <IconButton
-                  icon="remove"
-                  label="Slower by 0.25 (S)"
-                  disabled={speed <= MIN_PLAYBACK_SPEED}
-                  onClick={() => step("s")}
-                >
-                  <kbd>S</kbd>
-                </IconButton>
-                <div>
-                  <output>
-                    {speed}
-                    <small>×</small>
-                  </output>
-                  <button
-                    type="button"
-                    aria-label="Switch between 1× and 1.5× (G)"
-                    title="Switch between 1× and 1.5× (G)"
-                    onClick={() => step("g")}
-                  >
-                    <small>
-                      <kbd>G</kbd>1 ↔ 1.5×
-                    </small>
-                  </button>
-                </div>
-                <IconButton
-                  icon="add"
-                  label="Faster by 0.25 (D)"
-                  disabled={speed >= MAX_PLAYBACK_SPEED}
-                  onClick={() => step("d")}
-                >
-                  <kbd>D</kbd>
-                </IconButton>
-              </div>
-            </div>
+            <>
+              <strong className="name">Video Speed</strong>
+              <output className="rate">{rate}</output>
+              <Cell
+                className="key"
+                label="Slower by 0.25 (S)"
+                disabled={speed <= MIN_PLAYBACK_SPEED}
+                onClick={() => press("s")}
+              >
+                <kbd>S</kbd>−0.25
+              </Cell>
+              <Cell
+                className="key"
+                label="Switch between 1× and 1.5× (G)"
+                onClick={() => press("g")}
+              >
+                <kbd>G</kbd>1 ↔ 1.5×
+              </Cell>
+              <Cell
+                className="key"
+                label="Faster by 0.25 (D)"
+                disabled={speed >= MAX_PLAYBACK_SPEED}
+                onClick={() => press("d")}
+              >
+                <kbd>D</kbd>+0.25
+              </Cell>
+            </>
+          )}
+          {error && (
+            <p className="note" role="alert">
+              {error}
+            </p>
           )}
         </div>
       )}

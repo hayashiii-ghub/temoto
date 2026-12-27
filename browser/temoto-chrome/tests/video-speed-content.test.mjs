@@ -238,8 +238,8 @@ test("each video shows a passive badge that follows rate changes", () => {
 for (const lightMode of [false, true]) {
   test(`video badges start in the browser's ${lightMode ? "light" : "dark"} scheme`, () => {
     const page = loadContentScript(1.5, 2, lightMode);
-    assert.ok(page.badges().every((badge) => badge.style.background === (lightMode ? "rgba(255,255,255,.9)" : "rgba(31,31,31,.8)")));
-    assert.ok(page.badges().every((badge) => badge.style.color === (lightMode ? "#1f1f1f" : "#e3e3e3")));
+    assert.ok(page.badges().every((badge) => badge.style.background === (lightMode ? "rgba(255,255,255,.9)" : "rgba(32,33,36,.8)")));
+    assert.ok(page.badges().every((badge) => badge.style.color === (lightMode ? "#202124" : "#e8eaed")));
   });
 }
 
@@ -250,21 +250,21 @@ test("scheme changes update existing and new badges without changing speeds, and
   page.setLightMode(true);
   page.flushNotifications();
   assert.ok(page.badges().every((badge) => badge.style.background === "rgba(255,255,255,.9)"));
-  assert.ok(page.badges().every((badge) => badge.style.color === "#1f1f1f"));
+  assert.ok(page.badges().every((badge) => badge.style.color === "#202124"));
   assert.deepEqual(page.videos.map((video) => video.playbackRate), [1.5, 1.5]);
   assert.equal(page.sentMessages.length, initialMessages);
   page.replaceVideo(0, 2);
   assert.ok(page.badges().every((badge) => badge.style.background === "rgba(255,255,255,.9)"));
   page.setLightMode(false);
   const badges = page.badges();
-  assert.ok(badges.every((badge) => badge.style.background === "rgba(31,31,31,.8)"));
-  assert.ok(badges.every((badge) => badge.style.color === "#e3e3e3"));
+  assert.ok(badges.every((badge) => badge.style.background === "rgba(32,33,36,.8)"));
+  assert.ok(badges.every((badge) => badge.style.color === "#e8eaed"));
   assert.deepEqual(page.videos.map((video) => video.playbackRate), [2, 1.5]);
   assert.equal(page.resources().themeListeners, 1);
   page.cleanup();
   assert.equal(page.resources().themeListeners, 0);
   page.setLightMode(true);
-  assert.ok(badges.every((badge) => badge.style.background === "rgba(31,31,31,.8)"));
+  assert.ok(badges.every((badge) => badge.style.background === "rgba(32,33,36,.8)"));
   assert.equal(page.badges().length, 0);
 });
 

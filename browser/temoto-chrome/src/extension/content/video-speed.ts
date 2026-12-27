@@ -40,8 +40,8 @@
   };
   const styleBadge = (badge: HTMLDivElement) => {
     Object.assign(badge.style, lightScheme?.matches
-      ? { background: "rgba(255,255,255,.9)", color: "#1f1f1f" }
-      : { background: "rgba(31,31,31,.8)", color: "#e3e3e3" });
+      ? { background: "rgba(255,255,255,.9)", borderColor: "#bdc1c6", color: "#202124" }
+      : { background: "rgba(32,33,36,.8)", borderColor: "#5f6368", color: "#e8eaed" });
   };
   const syncBadgeTheme = () => {
     if (!isActive()) return;
@@ -134,7 +134,7 @@
       pointerEvents: "none",
       boxSizing: "border-box",
       padding: "2px 6px",
-      borderRadius: "4px",
+      border: "1px solid",
       font: "500 12px/16px system-ui, sans-serif",
     });
     styleBadge(badge);

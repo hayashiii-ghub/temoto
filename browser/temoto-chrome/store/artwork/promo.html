@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <title>temoto promo tile</title>
 <style>
-/* The Store asks for the brand here, without text: the three tools in the grays of Chrome's dark toolbar. */
-body { display: flex; align-items: center; justify-content: space-evenly; height: 100vh; margin: 0; overflow: hidden; background: #3c3c3c; }
-/* The margins cancel the empty space inside the icons, so that all gaps look equal. */
-svg { width: 128px; height: 128px; margin: 0 -10.67px; fill: #e3e3e3; }
-svg:first-child { margin: 0 -16px; }
+/* The Store asks for the brand here, without text: the mark and the three tools in the board's dark colors. */
+body { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; height: 100vh; margin: 0; background: #5f6368; color: #e8eaed; }
+div { display: grid; place-items: center; background: #202124; }
+svg { width: 72px; height: 72px; fill: currentColor; }
 </style>
 </head>
 <body>
-<svg><use href="/tools/icons.svg#eyedropper"/></svg>
-<svg><use href="/tools/icons.svg#camera"/></svg>
-<svg><use href="/tools/icons.svg#speed"/></svg>
+<div><svg><use href="/site/public/tools/icons.svg#mark"/></svg></div>
+<div><svg><use href="/site/public/tools/icons.svg#eyedropper"/></svg></div>
+<div><svg><use href="/site/public/tools/icons.svg#scan"/></svg></div>
+<div><svg><use href="/site/public/tools/icons.svg#gauge"/></svg></div>
 </body>
 </html>

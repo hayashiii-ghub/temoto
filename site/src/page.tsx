@@ -12,7 +12,7 @@ export default function Home() {
       <figure className="product" aria-label="Three tools, close at hand">
         <Demo />
         <figcaption id="demo-note">
-          Color Picker, Screenshot and Video Speed. Click an icon to try it.
+          Color Picker, Screenshot and Video Speed. A name opens its tool, an icon works at once.
         </figcaption>
       </figure>
       <nav className="links" aria-label="Links">

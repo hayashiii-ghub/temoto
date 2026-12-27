@@ -131,10 +131,18 @@ test("ships browser bundles and font assets without a server runtime", () => {
 
 test("renders the three tools and the sample playback rate without JavaScript", async () => {
   const html = render();
-  const buttons = [...html.matchAll(/<button\b[^>]*>/g)].map((match) =>
-    attribute(match[0], "aria-label"),
+  const buttons = [...html.matchAll(/(<button\b[^>]*>)([\s\S]*?)<\/button>/g)].map(
+    ([, tag, content]) => attribute(tag, "aria-label") || textContent(content),
   );
-  assert.deepEqual(buttons, ["temoto", "Color Picker", "Screenshot", "Video Speed"]);
+  assert.deepEqual(buttons, [
+    "temoto",
+    "Pick a color",
+    "Color Picker",
+    "Capture visible area",
+    "Screenshot",
+    "Switch between 1× and 1.5×",
+    "Video Speed",
+  ]);
   const caption = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/.exec(html)?.[1] ?? "";
   assert.match(textContent(caption), /Color Picker, Screenshot and Video Speed/);
   assert.match(textContent(html), /1\.5×/);
@@ -167,7 +175,7 @@ test("keeps rendered assets and licenses available", async () => {
   for (const dependency of dependencies) {
     assert.ok(readFileSync(new URL(dependency)).length > 0, `${dependency} must be available`);
   }
-  for (const license of ["brand/Geist-LICENSE.txt", "tools/LICENSE-Material-Symbols.txt"]) {
+  for (const license of ["brand/Geist-LICENSE.txt", "tools/PHOSPHOR-LICENSE"]) {
     assert.ok(
       readFileSync(new URL(`../public/${license}`, import.meta.url)).length > 0,
       `${license} must be retained`,
