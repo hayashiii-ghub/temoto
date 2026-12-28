@@ -1,6 +1,6 @@
 # Chrome Web Store submission copy
 
-This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.4.0**, submitted on 2026-12-27 and **in review**. Version **1.3.0** is live with [the copy at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/blob/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/listing.md).
+This is the authoritative listing, permission, privacy-disclosure and reviewer copy. It is for version **1.4.0**, public since **2026-12-28**.
 
 Item ID: `gcncgknjklghkoeiapcbdghodepnllid`
 
@@ -68,7 +68,6 @@ The screenshots, redrawn on 2026-12-27, show the built popup in the website demo
 - Store icon: `public/icons/icon-128.png` (128 × 128 PNG with 96px artwork, as the Store recommends).
 - Screenshots, in this order (1280 × 800 PNG): `store/assets/screenshot-1-tools-1280x800.png`, `screenshot-2-color-picker-1280x800.png`, `screenshot-3-screenshot-1280x800.png`, `screenshot-4-video-speed-1280x800.png`. The list of tools comes first because the Store opens on the first image.
 - Small promo tile: `store/assets/promo-small-440x280.png` (440 × 280 PNG). It shows only the brand, as the Store asks: the mark and the name over the three tool icons, in dark, nearly square cells.
-- Live with 1.3.0: the files of the same names [at `1ee2c61`](https://github.com/hayashiii-ghub/temoto/tree/1ee2c61b84b0d63e650734c195fd2de7f685f539/browser/temoto-chrome/store/assets).
 
 ## Reviewer test instructions
 
@@ -94,6 +93,7 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 - Store ZIP: `release/temoto-v1.4.0.zip`, **135,827 bytes**, SHA-256 `ae24b7188c7d5a78c29775faef58fa0ab3f5029e92e8c4b1695dfaac96bde8bc`. Its manifest is 1.4.0 without `key` and asks for the same four permissions as 1.3.0; every other file matches the build. The unpacked ZIP passed 18 popup, shortcut, badge and capture checks in Chromium, in light and in dark.
 - 2026-12-27: the owner had this design in Chrome as a trial and approved the release.
 - 2026-12-27, 22:56 JST: submitted for review with the ZIP, the four screenshots, the promo tile and a new website-access justification, which no longer mentions the badge font. The other texts, the Store icon and the dashboard settings are the same as in 1.3.0, so it becomes public automatically once approved.
+- 2026-12-28: it became public. The Store page shows 1.4.0, updated on 2026-12-28, with the text above and the four screenshots, in order and identical to the originals.
 
 ## 1.3.0 release record
 
@@ -112,6 +112,7 @@ No login required. Open temoto on an HTTP(S) page: pick/copy a color; capture Vi
 
 | Version | Submitted | Public | Change |
 | --- | --- | --- | --- |
+| 1.4.0 | 2026-12-27 | 2026-12-28 | A board of 4 × 4 squares, the list's icons start a job at once, Chrome-like icons and grays, and five new images |
 | 1.3.0 | 2026-12-25 | 2026-12-25 | Three tools, one ruled design, a toolbar icon that follows Chrome's light or dark appearance, and four new screenshots |
 | 1.2.6 | 2026-10-30, images 2026-11-30 | seen 2026-12-24 | Larger toolbar icon, then five new screenshots |
 | 1.2.5 | 2026-10-29 | 2026-10-30 | New app logo and icon colors |
